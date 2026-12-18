@@ -4,6 +4,7 @@ import { DirectionsView } from './components/DirectionsView';
 import { Footer } from './components/Footer';
 import { InfoModals } from './components/InfoModals';
 import { LandingHero } from './components/LandingHero';
+import { LandingSections } from './components/LandingSections';
 import { Navbar, type AppView } from './components/Navbar';
 import type { Place } from './data/places';
 import { FEATURED_HERO_ROUTE } from './data/routes';
@@ -28,6 +29,12 @@ export function App() {
     window.localStorage.setItem('tracks-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
+  const navigateTo = (next: AppView) => {
+    setSelectedPlace(null);
+    setView(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleOpenDirectionsFor = (place: Place) => {
     setToId(place.id);
     if (fromId === place.id) {
@@ -35,16 +42,14 @@ export function App() {
     }
     setSelectedPlace(null);
     setView('directions');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-zinc-950 transition-colors dark:bg-[#0d0f13] dark:text-zinc-50">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-zinc-950 transition-colors dark:bg-[#0d0f13] dark:text-zinc-50">
       <Navbar
         activeView={view}
-        onNavigate={(next) => {
-          setSelectedPlace(null);
-          setView(next);
-        }}
+        onNavigate={navigateTo}
         onOpenReport={() => setModal('report')}
         onOpenAbout={() => setModal('about')}
         isDark={isDark}
@@ -53,20 +58,26 @@ export function App() {
 
       <main className="flex-1">
         {view === 'landing' ? (
-          <LandingHero
-            fromId={fromId}
-            toId={toId}
-            onChangeFrom={setFromId}
-            onChangeTo={setToId}
-            onStartDirections={() => setView('directions')}
-          />
+          <>
+            <LandingHero
+              fromId={fromId}
+              toId={toId}
+              onChangeFrom={setFromId}
+              onChangeTo={setToId}
+              onStartDirections={() => navigateTo('directions')}
+            />
+            <LandingSections
+              onNavigate={navigateTo}
+              onQuickRoute={handleOpenDirectionsFor}
+            />
+          </>
         ) : view === 'directions' ? (
           <DirectionsView
             fromId={fromId}
             toId={toId}
             onChangeFrom={setFromId}
             onChangeTo={setToId}
-            onBackToMap={() => setView('map')}
+            onBackToMap={() => navigateTo('map')}
           />
         ) : (
           <AppShell
@@ -74,12 +85,14 @@ export function App() {
             selectedPlace={selectedPlace}
             onSelectPlace={setSelectedPlace}
             onGetDirections={handleOpenDirectionsFor}
-            onBackToHero={() => setView('landing')}
+            onBackToHero={() => navigateTo('landing')}
           />
         )}
       </main>
 
       <Footer
+        onNavigate={navigateTo}
+        onQuickRoute={handleOpenDirectionsFor}
         onOpenReport={() => setModal('report')}
         onOpenAbout={() => setModal('about')}
       />

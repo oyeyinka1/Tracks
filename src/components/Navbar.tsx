@@ -22,8 +22,8 @@ const PILL_ITEMS: PillNavItem[] = [
 ];
 
 const MOBILE_MENU_ITEMS: StaggeredMenuItem[] = [
-  { label: 'Map', ariaLabel: 'Open campus map', link: '#map' },
-  { label: 'Find a place', ariaLabel: 'Find an office or hall', link: '#find' },
+  { label: 'Map', ariaLabel: 'Open SICT campus map', link: '#map' },
+  { label: 'Find a place', ariaLabel: 'Find an office or lecture room', link: '#find' },
   { label: 'Lecturers', ariaLabel: 'Browse level advisers and HODs', link: '#lecturers' },
   { label: 'How it works', ariaLabel: 'How Tracks works', link: '#help' },
   { label: 'Report error', ariaLabel: 'Report a wrong direction', link: '#report' },
@@ -67,11 +67,13 @@ export function Navbar({
   onToggleTheme,
 }: NavbarProps) {
   const activeHref =
-    activeView === 'lecturers'
-      ? '#lecturers'
-      : activeView === 'help'
-        ? '#help'
-        : '#map';
+    activeView === 'landing'
+      ? ''
+      : activeView === 'lecturers'
+        ? '#lecturers'
+        : activeView === 'help'
+          ? '#help'
+          : '#map';
 
   const handlePillClick = (
     item: PillNavItem,
@@ -103,31 +105,33 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full border-b border-zinc-200/70 bg-white/80 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#0d0f13]/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-30 w-full border-b border-zinc-200/70 bg-white/85 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#0d0f13]/85">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
           {/* Left: Tracks Wordmark with React Bits ShinyText */}
-          <button
-            type="button"
-            onClick={() => onNavigate('landing')}
-            className="group inline-flex cursor-pointer items-center gap-2.5 text-left focus:outline-none"
-            aria-label="Tracks home"
-          >
-            <RouteMarkIcon />
-            <span className="font-display text-xl font-bold tracking-[-0.03em]">
-              <ShinyText
-                text="Tracks"
-                color={isDark ? '#f4f4f5' : '#141414'}
-                shineColor={isDark ? '#f05a28' : '#71717a'}
-                speed={3.2}
-                delay={1.4}
-                shineWidth={35}
-                className="font-display font-bold"
-              />
-            </span>
-          </button>
+          <div className="flex items-center justify-self-start">
+            <button
+              type="button"
+              onClick={() => onNavigate('landing')}
+              className="group inline-flex cursor-pointer items-center gap-2.5 text-left focus:outline-none"
+              aria-label="Tracks home"
+            >
+              <RouteMarkIcon />
+              <span className="font-display text-xl font-bold tracking-[-0.03em]">
+                <ShinyText
+                  text="Tracks"
+                  color={isDark ? '#f4f4f5' : '#141414'}
+                  shineColor={isDark ? '#f05a28' : '#71717a'}
+                  speed={3.2}
+                  delay={1.4}
+                  shineWidth={35}
+                  className="font-display font-bold"
+                />
+              </span>
+            </button>
+          </div>
 
-          {/* Center: React Bits PillNav (Desktop) */}
-          <div className="hidden md:flex md:items-center md:justify-center">
+          {/* Center: React Bits PillNav (Desktop & Tablet) */}
+          <div className="hidden justify-self-center md:flex md:items-center md:justify-center">
             <PillNav
               items={PILL_ITEMS}
               activeHref={activeHref}
@@ -145,8 +149,8 @@ export function Navbar({
             />
           </div>
 
-          {/* Right: Theme Toggle & Open Map CTA (Desktop) */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          {/* Right: Theme Toggle & Open Map CTA (Desktop & Tablet) */}
+          <div className="hidden items-center justify-self-end gap-2.5 md:flex">
             <button
               type="button"
               onClick={onToggleTheme}
@@ -159,19 +163,19 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('map')}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-zinc-900 px-4 text-sm font-medium text-white transition hover:bg-zinc-800 lg:px-5 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <Compass className="h-4 w-4 text-[#f05a28]" />
               Open map
             </button>
           </div>
 
-          {/* Mobile right controls: Theme toggle + spacer for fixed StaggeredMenu button */}
-          <div className="flex items-center gap-16 md:hidden">
+          {/* Mobile right controls: Theme toggle neatly spaced left of StaggeredMenu button */}
+          <div className="flex items-center pr-20 md:hidden">
             <button
               type="button"
               onClick={onToggleTheme}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/80 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -194,7 +198,6 @@ export function Navbar({
           items={MOBILE_MENU_ITEMS}
           displaySocials={false}
           displayItemNumbering
-          headerClassName="!px-4 !py-5"
           onItemClick={handleMobileMenuItemClick}
         />
       </div>
@@ -221,7 +224,7 @@ export function Navbar({
                 key={tab.id}
                 type="button"
                 onClick={() => onNavigate(tab.id)}
-                className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition ${
+                className={`relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition ${
                   isActive
                     ? 'text-[#f05a28]'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'

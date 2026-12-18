@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <!-- Subtle architectural site grid -->
+  <g stroke="#94a3b8" stroke-opacity="0.22" stroke-width="1">
+    <path d="M0 120H1440M0 240H1440M0 360H1440M0 480H1440M0 600H1440M0 720H1440M0 840H1440" />
+    <path d="M160 0V900M320 0V900M480 0V900M640 0V900M800 0V900M960 0V900M1120 0V900M1280 0V900" />
+  </g>
+
+  <!-- Primary campus roads & walkways -->
+  <g stroke="#64748b" stroke-opacity="0.32" stroke-linecap="round">
+    <path d="M-40 170L1480 110" stroke-width="16" />
+    <path d="M-40 440L1480 385" stroke-width="12" />
+    <path d="M210 -20L265 920" stroke-width="14" />
+    <path d="M620 -20L665 920" stroke-width="18" />
+    <path d="M1080 -20L1035 920" stroke-width="14" />
+    <path d="M645 645L1140 420L1390 420" stroke-width="10" />
+    <path d="M652 415L1052 415" stroke-width="8" />
+    <path d="M250 760L1460 715" stroke-width="12" />
+  </g>
+
+  <!-- Road centerlines -->
+  <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 8">
+    <path d="M-40 170L1480 110" />
+    <path d="M620 -20L665 920" />
+    <path d="M1080 -20L1035 920" />
+  </g>
+
+  <!-- SICT architectural building footprints -->
+  <g stroke="#64748b" stroke-opacity="0.34" stroke-width="1.25" fill="#94a3b8" fill-opacity="0.06">
+    <!-- Main Admin Wing -->
+    <rect x="705" y="195" width="295" height="165" rx="8" />
+    <rect x="728" y="218" width="90" height="54" rx="4" />
+    <rect x="832" y="218" width="145" height="54" rx="4" />
+    <rect x="728" y="286" width="249" height="52" rx="4" />
+
+    <!-- Lecture Block (SLR 1-4) -->
+    <rect x="1115" y="185" width="235" height="190" rx="8" />
+    <line x1="1115" y1="280" x2="1350" y2="280" />
+    <line x1="1232" y1="185" x2="1232" y2="375" />
+
+    <!-- Central Quad & Courtyard -->
+    <rect x="695" y="455" width="315" height="225" rx="10" />
+    <circle cx="852" cy="568" r="46" stroke-dasharray="4 4" />
+
+    <!-- Computing Labs & Annex -->
+    <rect x="1105" y="460" width="255" height="215" rx="8" />
+    <rect x="1135" y="490" width="195" height="68" rx="4" />
+    <rect x="1135" y="576" width="195" height="68" rx="4" />
+
+    <!-- Left Wing / Entrance Forecourt -->
+    <rect x="295" y="215" width="275" height="175" rx="8" />
+    <rect x="305" y="485" width="275" height="210" rx="8" />
+  </g>
+
+  <!-- Faint architectural map typography -->
+  <g fill="#64748b" fill-opacity="0.46" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1.5">
+    <text x="725" y="132" transform="rotate(-2.2 725 132)">SENATE WALKWAY</text>
+    <text x="1140" y="114" transform="rotate(-2.2 1140 114)">FACULTY BOULEVARD</text>
+    <text x="742" y="250">DEAN &amp; ADMIN WING</text>
+    <text x="1152" y="236">SLR BLOCK 1-4</text>
+    <text x="782" y="572">SICT QUAD</text>
+    <text x="1165" y="528">LAB ANNEX</text>
+    <text x="646" y="340" transform="rotate(87.5 646 340)">MAIN CORRIDOR</text>
+    <text x="1068" y="330" transform="rotate(87.5 1068 330)">EAST STAIRCASE</text>
+    <text x="725" y="758" transform="rotate(-1.8 725 758)">SICT FORECOURT &amp; SHUTTLE BAY</text>
+  </g>
+</svg>

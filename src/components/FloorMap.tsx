@@ -21,6 +21,7 @@ interface FloorMapProps {
 }
 
 const FLOOR_IDS = Object.keys(FLOORS) as FloorId[];
+const BUILDINGS = Array.from(new Set(FLOOR_IDS.map((id) => FLOORS[id].building)));
 const nodesById = new Map(NODES.map((n) => [n.id, n]));
 
 const EDGE_COLORS: Record<string, string> = {
@@ -48,6 +49,14 @@ export function FloorMap({
   }, []);
 
   const floor = FLOORS[activeFloor];
+  const activeBuilding = floor.building;
+  const floorsInBuilding = useMemo(
+    () =>
+      FLOOR_IDS.filter((id) => FLOORS[id].building === activeBuilding).sort(
+        (a, b) => FLOORS[a].level - FLOORS[b].level
+      ),
+    [activeBuilding]
+  );
 
   // Reset zoom-to-route whenever routePath changes
   useEffect(() => {
@@ -151,24 +160,32 @@ export function FloorMap({
   // Scale marker sizes relative to floor SVG dimensions so pins stay crisp on smaller viewBoxes
   const markerScale = Math.max(0.45, Math.min(1, floor.width / 1000));
 
+  const handleSelectBuilding = (building: string) => {
+    const candidates = FLOOR_IDS.filter((id) => FLOORS[id].building === building).sort(
+      (a, b) => FLOORS[a].level - FLOORS[b].level
+    );
+    const onRouteInBuilding = candidates.find((id) => routeFloors.includes(id));
+    onChangeFloor(onRouteInBuilding ?? candidates[0]);
+  };
+
   return (
     <div className="overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60">
-      {/* Header & Floor Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/90">
-        <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[#f05a28]" />
-          <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-700 dark:text-zinc-200">
-            {floor.building === 'SICT' ? floor.label : `${floor.building} · ${floor.label}`}
-          </span>
-          {isDebug ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-              <Bug className="h-3 w-3" />
-              DEBUG
+      {/* Header & Building / Floor Switcher */}
+      <div className="flex flex-col gap-2.5 border-b border-zinc-200/80 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/90">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[#f05a28]" />
+            <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-700 dark:text-zinc-200">
+              {floor.building === 'SICT' ? floor.label : `${floor.building} · ${floor.label}`}
             </span>
-          ) : null}
-        </div>
+            {isDebug ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                <Bug className="h-3 w-3" />
+                DEBUG
+              </span>
+            ) : null}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
           {floorRouteNodes.length > 0 ? (
             <button
               type="button"
@@ -189,29 +206,47 @@ export function FloorMap({
               )}
             </button>
           ) : null}
+        </div>
+
+        {/* Building switcher + Floor switcher inside the selected building */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-full border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-950">
+            {BUILDINGS.map((building) => {
+              const isSelected = building === activeBuilding;
+              const hasRoute = routeFloors.some(
+                (fId) => FLOORS[fId].building === building
+              );
+              return (
+                <button
+                  key={building}
+                  type="button"
+                  onClick={() => handleSelectBuilding(building)}
+                  className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                    isSelected
+                      ? 'bg-zinc-950 text-white shadow-xs dark:bg-white dark:text-zinc-950'
+                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {hasRoute ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#f05a28]" />
+                  ) : null}
+                  <span>{building}</span>
+                </button>
+              );
+            })}
+          </div>
 
           <div className="flex items-center gap-1 overflow-x-auto rounded-full border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-950">
-            {FLOOR_IDS.map((fId) => {
+            {floorsInBuilding.map((fId) => {
               const f = FLOORS[fId];
               const isSelected = activeFloor === fId;
               const onRoute = routeFloors.includes(fId);
-              const shortLabel =
-                fId === 'ground'
-                  ? 'Ground'
-                  : fId === 'main-2'
-                    ? 'Main 2F'
-                    : fId === 'main-3'
-                      ? 'Main 3F'
-                      : fId === 'dept-2'
-                        ? 'Dept 2F'
-                        : 'Dept 3F';
               return (
                 <button
                   key={fId}
                   type="button"
                   onClick={() => onChangeFloor(fId)}
-                  title={`${f.building} — ${f.label}`}
-                  className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                     isSelected
                       ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
                       : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -220,7 +255,7 @@ export function FloorMap({
                   {onRoute ? (
                     <span className="h-1.5 w-1.5 rounded-full bg-[#f05a28]" />
                   ) : null}
-                  <span>{shortLabel}</span>
+                  <span>{f.label}</span>
                 </button>
               );
             })}

@@ -184,7 +184,12 @@ export function getRoute(fromId: string, toId: string): CampusRoute {
       const goingUp = FLOORS[b.floor].level > FLOORS[a.floor].level;
       const dirWord = goingUp ? 'up' : 'down';
       const stairName = a.label || b.label || 'the stairs';
-      const sentence = `Take ${stairName} ${dirWord} to the ${FLOORS[b.floor].label.toLowerCase()}.`;
+      const targetFloor = FLOORS[b.floor];
+      const buildingPhrase =
+        targetFloor.building === 'SICT'
+          ? 'of SICT'
+          : `of the ${targetFloor.building}`;
+      const sentence = `Take ${stairName} ${dirWord} to the ${targetFloor.label.toLowerCase()} ${buildingPhrase}.`;
       const prevStep = steps[steps.length - 1];
       if (prevStep && prevStep.direction !== 'arrive') {
         prevStep.instruction = `${prevStep.instruction} ${sentence}`;

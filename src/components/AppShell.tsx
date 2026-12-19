@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ChevronRight,
   MapPin,
-  Navigation,
   Search,
   X,
 } from 'lucide-react';
@@ -53,6 +52,7 @@ export function AppShell({
   onBackToHero,
 }: AppShellProps) {
   const [query, setQuery] = useState('');
+  const [lecturerQuery, setLecturerQuery] = useState('');
   const [activeChipId, setActiveChipId] = useState<string | null>(null);
   const [activeFloor, setActiveFloor] = useState<FloorId>('ground');
 
@@ -95,6 +95,91 @@ export function AppShell({
     setActiveChipId((prev) => (prev === chip.id ? null : chip.id));
   };
 
+  const lecturerGroups = useMemo(() => {
+    const trimmed = lecturerQuery.trim().toLowerCase();
+
+    type DirectoryItem = {
+      id: string;
+      name: string;
+      subtitle: string;
+      department: string;
+      floorId: FloorId;
+      floorLabel: string;
+      place: Place;
+    };
+
+    const items: DirectoryItem[] = [];
+
+    for (const person of PEOPLE) {
+      const place = placesById.get(person.placeId);
+      if (!place) continue;
+      if (
+        trimmed &&
+        !person.name.toLowerCase().includes(trimmed) &&
+        !person.department.toLowerCase().includes(trimmed) &&
+        !place.name.toLowerCase().includes(trimmed)
+      ) {
+        continue;
+      }
+      items.push({
+        id: person.id,
+        name: person.name,
+        subtitle: place.name,
+        department: person.department,
+        floorId: place.floor,
+        floorLabel: FLOORS[place.floor].label,
+        place,
+      });
+    }
+
+    for (const place of PLACES) {
+      if (place.category !== 'hod-office') continue;
+      if (
+        trimmed &&
+        !place.name.toLowerCase().includes(trimmed) &&
+        !place.tags.some((t) => t.toLowerCase().includes(trimmed))
+      ) {
+        continue;
+      }
+      const deptName = place.name
+        .replace(/^HOD\s+/i, '')
+        .replace(/\s+Office$/i, '')
+        .trim();
+      items.push({
+        id: place.id,
+        name: place.name,
+        subtitle: 'Head of Department',
+        department: deptName,
+        floorId: place.floor,
+        floorLabel: FLOORS[place.floor].label,
+        place,
+      });
+    }
+
+    const byDept = new Map<string, Map<FloorId, DirectoryItem[]>>();
+    for (const item of items) {
+      if (!byDept.has(item.department)) {
+        byDept.set(item.department, new Map());
+      }
+      const floorMap = byDept.get(item.department)!;
+      if (!floorMap.has(item.floorId)) {
+        floorMap.set(item.floorId, []);
+      }
+      floorMap.get(item.floorId)!.push(item);
+    }
+
+    return Array.from(byDept.entries()).map(([department, floorMap]) => ({
+      department,
+      floors: Array.from(floorMap.entries())
+        .sort(([a], [b]) => FLOORS[a].level - FLOORS[b].level)
+        .map(([floorId, entries]) => ({
+          floorId,
+          floorLabel: `${FLOORS[floorId].label} · ${FLOORS[floorId].building}`,
+          entries,
+        })),
+    }));
+  }, [lecturerQuery]);
+
   if (mode === 'lecturers') {
     return (
       <section className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 md:pb-16 lg:px-8">
@@ -104,10 +189,10 @@ export function AppShell({
               SICT Directory
             </p>
             <h2 className="font-display mt-1 text-2xl font-bold tracking-[-0.02em] text-zinc-950 sm:text-3xl dark:text-zinc-50">
-              Lecturers &amp; Academic Offices
+              Lecturers &amp; HOD Offices
             </h2>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              Tap any office to view its floor location and walk straight there.
+              Search by lecturer or HOD name, grouped by department and floor.
             </p>
           </div>
           <button
@@ -119,63 +204,83 @@ export function AppShell({
           </button>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {PEOPLE.map((person) => {
-            const office = placesById.get(person.placeId);
-            const floorLabel = office ? FLOORS[office.floor].label : '';
-            return (
-              <div
-                key={person.id}
-                className="flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/80"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                      {floorLabel} · {office?.building ?? 'Department building'}
-                    </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {person.department}
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 text-base font-semibold text-zinc-950 dark:text-zinc-50">
-                    {person.name}
+        {/* Search box over PEOPLE and HOD offices */}
+        <div className="relative mt-5">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={lecturerQuery}
+            onChange={(e) => setLecturerQuery(e.target.value)}
+            placeholder="Search lecturer or HOD name (e.g. Dr. Bashir, Data Science)..."
+            aria-label="Search lecturers and HOD offices"
+            className="w-full rounded-2xl border border-zinc-200/90 bg-white py-3.5 pl-11 pr-11 text-sm font-medium text-zinc-900 shadow-xs transition placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600"
+          />
+          {lecturerQuery ? (
+            <button
+              type="button"
+              onClick={() => setLecturerQuery('')}
+              aria-label="Clear lecturer search"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
+        </div>
+
+        {lecturerGroups.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-zinc-200/90 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+            No matching lecturer or HOD office found.
+          </div>
+        ) : (
+          <div className="mt-6 space-y-8">
+            {lecturerGroups.map((deptGroup) => (
+              <div key={deptGroup.department} className="space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-200/80 pb-2 dark:border-zinc-800">
+                  <h3 className="font-display text-lg font-bold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
+                    {deptGroup.department}
                   </h3>
-                  {office ? (
-                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                      {office.cue}
-                    </p>
-                  ) : null}
-                  {office && !office.confirmed ? (
-                    <p className="mt-2 inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                      <AlertCircle className="h-3 w-3" />
-                      position to confirm
-                    </p>
-                  ) : null}
                 </div>
 
-                {office ? (
-                  <div className="mt-4 flex items-center gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlace(office)}
-                      className="flex-1 cursor-pointer rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                      Office details
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onGetDirections(office)}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-                    >
-                      <Navigation className="h-3.5 w-3.5 text-[#f05a28]" />
-                      Directions
-                    </button>
+                {deptGroup.floors.map((floorGroup) => (
+                  <div key={`${deptGroup.department}-${floorGroup.floorId}`} className="space-y-2.5">
+                    <p className="font-mono-label text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
+                      {floorGroup.floorLabel}
+                    </p>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {floorGroup.entries.map((entry) => (
+                        <button
+                          key={entry.id}
+                          type="button"
+                          onClick={() => onSelectPlace(entry.place)}
+                          className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white p-4 text-left shadow-xs transition hover:border-[#f05a28] dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-[#f05a28]"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                                {entry.name}
+                              </span>
+                              {!entry.place.confirmed ? (
+                                <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                                  <AlertCircle className="h-3 w-3" />
+                                  position to confirm
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                              {entry.subtitle} · {entry.place.cue}
+                            </p>
+                          </div>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-zinc-400" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                ) : null}
+                ))}
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
 
         <PlaceBottomSheet
           place={selectedPlace}

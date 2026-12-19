@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Layers, MapPin, Navigation, X } from 'lucide-react';
-import type { Place } from '../data/places';
+import { AlertCircle, Layers, MapPin, Navigation, X } from 'lucide-react';
+import { FLOORS, type Place } from '../data/graph';
 
 interface PlaceBottomSheetProps {
   place: Place | null;
@@ -13,6 +13,8 @@ export function PlaceBottomSheet({
   onClose,
   onGetDirections,
 }: PlaceBottomSheetProps) {
+  const floorInfo = place ? FLOORS[place.floor] : null;
+
   return (
     <AnimatePresence>
       {place ? (
@@ -47,11 +49,17 @@ export function PlaceBottomSheet({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                     <Layers className="h-3 w-3 text-[#f05a28]" />
-                    {place.floor}
+                    {floorInfo?.label ?? place.floor}
                   </span>
                   <span className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                    {place.roomCode} · {place.wing}
+                    {place.building}
                   </span>
+                  {!place.confirmed ? (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                      <AlertCircle className="h-3 w-3" />
+                      position to confirm
+                    </span>
+                  ) : null}
                 </div>
 
                 <h3
@@ -75,14 +83,8 @@ export function PlaceBottomSheet({
             <div className="mt-4 space-y-2.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 text-sm dark:border-zinc-800 dark:bg-zinc-950/60">
               <div className="flex items-start gap-2.5 text-zinc-700 dark:text-zinc-300">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#f05a28]" />
-                <p className="leading-snug">{place.landmarkCue}</p>
+                <p className="leading-snug">{place.cue}</p>
               </div>
-              {place.hours ? (
-                <div className="flex items-center gap-2.5 text-xs text-zinc-500 dark:text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 shrink-0" />
-                  <span>{place.hours}</span>
-                </div>
-              ) : null}
             </div>
 
             <div className="mt-5 flex items-center gap-3">

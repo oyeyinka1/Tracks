@@ -2,7 +2,7 @@ import { ArrowRight, ChevronDown, CircleDot, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import mapBgUrl from '../assets/map-bg.svg';
 import SplitText from './reactbits/SplitText';
-import { PLACES } from '../data/places';
+import { PLACES } from '../data/graph';
 import { getRoute } from '../data/routes';
 
 interface LandingHeroProps {
@@ -22,7 +22,7 @@ export function LandingHero({
 }: LandingHeroProps) {
   const activeRoute = getRoute(fromId, toId);
   const startPlaces = PLACES.filter(
-    (p) => p.category === 'entrance' || p.category === 'lecture' || p.category === 'amenity'
+    (p) => p.category === 'entrance' || p.category === 'lecture-hall' || p.category === 'canteen'
   );
 
   return (
@@ -202,7 +202,7 @@ export function LandingHero({
                       value={place.id}
                       className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
                     >
-                      From: {place.shortName}
+                      From: {place.name}
                     </option>
                   ))}
                 </select>
@@ -229,7 +229,7 @@ export function LandingHero({
                       value={place.id}
                       className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
                     >
-                      To: {place.shortName}
+                      To: {place.name}
                     </option>
                   ))}
                 </select>

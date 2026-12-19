@@ -1,24 +1,21 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  AlertCircle,
   ChevronRight,
-  Clock,
-  Compass,
-  Layers,
   MapPin,
   Navigation,
   Search,
   X,
 } from 'lucide-react';
-import mapBgUrl from '../assets/map-bg.svg';
 import {
-  LECTURERS,
+  FLOORS,
+  PEOPLE,
   PLACES,
-  QUICK_CHIPS,
-  getPlaceById,
+  type FloorId,
   type Place,
-  type QuickChip,
-} from '../data/places';
+} from '../data/graph';
+import { FloorMap } from './FloorMap';
 import { PlaceBottomSheet } from './PlaceBottomSheet';
 
 interface AppShellProps {
@@ -29,7 +26,24 @@ interface AppShellProps {
   onBackToHero: () => void;
 }
 
-const FLOORS = ['Ground Floor', '1st Floor', '2nd Floor'] as const;
+interface QuickChip {
+  id: string;
+  label: string;
+  category?: string;
+  placeId?: string;
+  tag?: string;
+}
+
+const QUICK_CHIPS: QuickChip[] = [
+  { id: 'level-adviser', label: 'Level Adviser', category: 'adviser' },
+  { id: 'deans-office', label: "Dean's Office", placeId: 'dean' },
+  { id: 'hods', label: 'HODs', category: 'hod-office' },
+  { id: 'slr', label: 'SLR 1-4', tag: 'slr' },
+  { id: 'canteen', label: 'Canteen', placeId: 'canteen' },
+  { id: 'labs', label: 'Labs & Halls', category: 'lecture-hall' },
+];
+
+const placesById = new Map(PLACES.map((p) => [p.id, p]));
 
 export function AppShell({
   mode,
@@ -40,7 +54,7 @@ export function AppShell({
 }: AppShellProps) {
   const [query, setQuery] = useState('');
   const [activeChipId, setActiveChipId] = useState<string | null>(null);
-  const [activeFloor, setActiveFloor] = useState<(typeof FLOORS)[number]>('Ground Floor');
+  const [activeFloor, setActiveFloor] = useState<FloorId>('ground');
 
   const activeChip = QUICK_CHIPS.find((c) => c.id === activeChipId) ?? null;
 
@@ -53,27 +67,27 @@ export function AppShell({
       if (activeChip?.placeId && place.id !== activeChip.placeId) {
         return false;
       }
+      if (activeChip?.tag && !place.tags.includes(activeChip.tag)) {
+        return false;
+      }
       if (!trimmed) return true;
+      const floorLabel = FLOORS[place.floor].label.toLowerCase();
       return (
         place.name.toLowerCase().includes(trimmed) ||
-        place.shortName.toLowerCase().includes(trimmed) ||
-        place.roomCode.toLowerCase().includes(trimmed) ||
+        place.building.toLowerCase().includes(trimmed) ||
+        floorLabel.includes(trimmed) ||
         place.floor.toLowerCase().includes(trimmed) ||
         place.tags.some((tag) => tag.toLowerCase().includes(trimmed))
       );
     });
   }, [query, activeChip]);
 
-  const floorPlaces = useMemo(
-    () => PLACES.filter((place) => place.floor === activeFloor),
-    [activeFloor]
-  );
-
   const handleChipTap = (chip: QuickChip) => {
     if (chip.placeId) {
-      const target = getPlaceById(chip.placeId);
+      const target = placesById.get(chip.placeId);
       if (target) {
         setActiveChipId(chip.id);
+        setActiveFloor(target.floor);
         onSelectPlace(target);
         return;
       }
@@ -90,10 +104,10 @@ export function AppShell({
               SICT Directory
             </p>
             <h2 className="font-display mt-1 text-2xl font-bold tracking-[-0.02em] text-zinc-950 sm:text-3xl dark:text-zinc-50">
-              Level Advisers &amp; HODs
+              Lecturers &amp; Academic Offices
             </h2>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              Tap any office to preview its floor cue and walk straight there.
+              Tap any office to view its floor location and walk straight there.
             </p>
           </div>
           <button
@@ -106,30 +120,37 @@ export function AppShell({
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {LECTURERS.map((lecturer) => {
-            const office = getPlaceById(lecturer.officePlaceId);
+          {PEOPLE.map((person) => {
+            const office = placesById.get(person.placeId);
+            const floorLabel = office ? FLOORS[office.floor].label : '';
             return (
               <div
-                key={lecturer.id}
+                key={person.id}
                 className="flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/80"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                      {lecturer.roomLabel} · {lecturer.floor}
+                      {floorLabel} · {office?.building ?? 'Department building'}
                     </span>
                     <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {lecturer.department}
+                      {person.department}
                     </span>
                   </div>
                   <h3 className="mt-2.5 text-base font-semibold text-zinc-950 dark:text-zinc-50">
-                    {lecturer.name}
+                    {person.name}
                   </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{lecturer.role}</p>
-                  <div className="mt-3 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                    <Clock className="h-3.5 w-3.5 text-[#f05a28]" />
-                    <span>{lecturer.officeHours}</span>
-                  </div>
+                  {office ? (
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                      {office.cue}
+                    </p>
+                  ) : null}
+                  {office && !office.confirmed ? (
+                    <p className="mt-2 inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                      <AlertCircle className="h-3 w-3" />
+                      position to confirm
+                    </p>
+                  ) : null}
                 </div>
 
                 {office ? (
@@ -175,7 +196,7 @@ export function AppShell({
           Built for your first week in SICT — and after.
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
-          Outdoor GPS stops working once you enter a faculty block. Tracks pairs your entry point with floor-aware cues and real landmarks.
+          Outdoor GPS stops working once you enter a faculty block. Tracks calculates the shortest indoor path across SICT corridors and staircases with turn-by-turn cues.
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -183,17 +204,17 @@ export function AppShell({
             {
               step: '01',
               title: 'Pick where you are standing',
-              body: 'Start from SICT Entrance, the Shuttle Bay, or any hall you already recognize.',
+              body: 'Start from SICT Entrance, LT1, Canteen, or any room you already recognize.',
             },
             {
               step: '02',
               title: 'Search by office or intent',
-              body: 'Look up "Level Adviser", "clearance", "SLR 2", or tap a quick chip without memorizing room codes.',
+              body: 'Look up "Level Adviser", "Dean", "SLR 2", or a lecturer name without memorizing floor maps.',
             },
             {
               step: '03',
               title: 'Follow step-by-step cues',
-              body: 'Each step names the staircase, wing, and corridor landmark so you never second-guess a turn.',
+              body: 'Each step follows the actual floor plan, switching floors automatically at the stairs.',
             },
           ].map((card) => (
             <div
@@ -296,7 +317,10 @@ export function AppShell({
                 <li key={place.id}>
                   <button
                     type="button"
-                    onClick={() => onSelectPlace(place)}
+                    onClick={() => {
+                      setActiveFloor(place.floor);
+                      onSelectPlace(place);
+                    }}
                     className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-zinc-800/70"
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -304,11 +328,18 @@ export function AppShell({
                         <MapPin className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                          {place.name}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {place.name}
+                          </p>
+                          {!place.confirmed ? (
+                            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                              position to confirm
+                            </span>
+                          ) : null}
+                        </div>
                         <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-                          {place.floor} · {place.roomCode} · {place.wing}
+                          {FLOORS[place.floor].label} · {place.building}
                         </p>
                       </div>
                     </div>
@@ -321,75 +352,14 @@ export function AppShell({
         </motion.div>
       ) : null}
 
-      {/* Placeholder area where the SICT SVG map will go */}
-      <div className="mt-5 overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 py-3 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/85">
-          <div className="flex items-center gap-2">
-            <Compass className="h-4 w-4 text-[#f05a28]" />
-            <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-700 dark:text-zinc-200">
-              SICT Interactive Map Canvas
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-950">
-            {FLOORS.map((floor) => {
-              const isSelected = activeFloor === floor;
-              return (
-                <button
-                  key={floor}
-                  type="button"
-                  onClick={() => setActiveFloor(floor)}
-                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
-                    isSelected
-                      ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  {floor}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="relative min-h-[360px] w-full overflow-hidden sm:min-h-[430px]">
-          <img
-            src={mapBgUrl}
-            alt="SICT map placeholder grid"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45 dark:opacity-20 dark:invert"
-          />
-
-          <div className="relative z-10 flex h-full min-h-[360px] flex-col justify-between p-5 sm:min-h-[430px] sm:p-7">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-zinc-200/90 bg-white/90 px-3 py-1 text-xs text-zinc-600 shadow-xs backdrop-blur-sm dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300">
-              <Layers className="h-3.5 w-3.5 text-[#f05a28]" />
-              <span>
-                Placeholder canvas for your custom SICT SVG · Showing {activeFloor} pins
-              </span>
-            </div>
-
-            {/* Interactive sample pins for the active floor */}
-            <div className="my-6 flex flex-wrap gap-2.5">
-              {floorPlaces.map((place) => (
-                <button
-                  key={place.id}
-                  type="button"
-                  onClick={() => onSelectPlace(place)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200/90 bg-white/95 px-3.5 py-2.5 text-left text-xs font-medium text-zinc-900 shadow-sm backdrop-blur-sm transition hover:border-[#f05a28] dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100 dark:hover:border-[#f05a28]"
-                >
-                  <span className="h-2 w-2 rounded-full bg-[#f05a28]" />
-                  <span>{place.shortName}</span>
-                  <span className="font-mono text-[10px] text-zinc-400">
-                    {place.roomCode}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <p className="font-mono-label text-[11px] text-zinc-500 dark:text-zinc-400">
-              Tap any pin above or use the search bar to open its floor card and directions.
-            </p>
-          </div>
-        </div>
+      {/* Real SICT SVG Floor Map */}
+      <div className="mt-5">
+        <FloorMap
+          activeFloor={activeFloor}
+          onChangeFloor={setActiveFloor}
+          selectedPlaceId={selectedPlace?.id ?? null}
+          onSelectPlace={onSelectPlace}
+        />
       </div>
 
       {/* Bottom sheet for tapped chip / search result / map pin */}

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:routes": "esbuild scripts/test-routes.ts --bundle --platform=node --format=esm --outfile=tmp/test-routes.mjs && node tmp/test-routes.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

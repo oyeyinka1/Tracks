@@ -8,8 +8,10 @@ import {
   FileCheck2,
   GraduationCap,
 } from 'lucide-react';
-import { getPlaceById, type Place } from '../data/places';
+import { PLACES, type Place } from '../data/graph';
 import type { AppView } from './Navbar';
+
+const getPlaceById = (id: string) => PLACES.find((p) => p.id === id);
 
 interface LandingSectionsProps {
   onNavigate: (view: AppView) => void;
@@ -23,34 +25,34 @@ const DIRECTORY_CARDS = [
     meta: '1st Floor · RM 108–116',
     description:
       'Course form signing, add/drop approvals, and department onboarding for CSC, IFT, and CYB.',
-    placeId: 'csc-level-adviser',
+    placeId: 'level-adviser',
     icon: GraduationCap,
   },
   {
     id: 'deans-office',
-    title: "Dean's & Faculty Office",
-    meta: '1st–2nd Floor · ADM 104 / 201',
+    title: "Dean's & Secretary Office",
+    meta: '3rd Floor · Main Building',
     description:
       'Fresher clearance files, faculty stamping, and secretary submission windows.',
-    placeId: 'deans-office',
+    placeId: 'dean',
     icon: Building2,
   },
   {
     id: 'slr-rooms',
     title: 'Lecture Rooms (SLR 1–4)',
-    meta: 'Ground & 1st Floor',
+    meta: 'Ground Floor · Dept Building',
     description:
-      'Direct routes from the main veranda to Ground and 1st-floor School Lecture Rooms.',
-    placeId: 'slr-1',
+      'Direct routes from the main entrance to Ground-floor School Lecture Rooms.',
+    placeId: 'slr1',
     icon: BookOpen,
   },
   {
     id: 'canteen-print',
-    title: 'Canteen & Print Stand',
-    meta: 'Ground Floor · Central Quad',
+    title: 'SICT Canteen',
+    meta: 'Ground Floor · West Walkway',
     description:
-      'Quick photocopy, document printing, POS, and shaded breaks behind the main wing.',
-    placeId: 'sict-canteen',
+      'Quick meals, snacks, and breaks on the west side of the main walkway.',
+    placeId: 'canteen',
     icon: Coffee,
   },
 ];
@@ -58,31 +60,31 @@ const DIRECTORY_CARDS = [
 const CLEARANCE_TRAIL = [
   {
     step: '01',
-    placeId: 'faculty-officer',
-    title: 'Faculty Officer & Clearance Desk',
-    floor: '1st Floor · ADM 104',
-    note: 'Open your faculty file and verify admission documents.',
+    placeId: 'level-adviser',
+    title: 'Level Adviser Office',
+    floor: '2nd Floor · Main Building',
+    note: 'Review courses and get your registration form signed.',
   },
   {
     step: '02',
-    placeId: 'csc-level-adviser',
-    title: 'Your Department Level Adviser',
-    floor: '1st Floor · RM 108 / 112 / 116',
-    note: 'Review 100L courses and get your registration form signed.',
-  },
-  {
-    step: '03',
-    placeId: 'hod-csc',
+    placeId: 'hod-computer-science',
     title: 'Head of Department (HOD) Office',
-    floor: '2nd Floor · RM 204–214',
+    floor: '3rd Floor · Dept Building',
     note: 'Final departmental endorsement for cleared course forms.',
   },
   {
+    step: '03',
+    placeId: 'dean-secretary',
+    title: 'Dean’s Secretary',
+    floor: '3rd Floor · Main Building',
+    note: 'Submit endorsed faculty clearance and registration copies.',
+  },
+  {
     step: '04',
-    placeId: 'sict-canteen',
-    title: 'Courtyard Print & Photocopy',
-    floor: 'Ground Floor · Central Quad',
-    note: 'Make extra copies before submitting to the Dean’s secretary.',
+    placeId: 'dean',
+    title: "Dean's Office",
+    floor: '3rd Floor · Main Building',
+    note: 'Final faculty approval and Dean’s stamp.',
   },
 ];
 
@@ -106,7 +108,7 @@ export function LandingSections({ onNavigate, onQuickRoute }: LandingSectionsPro
             onClick={() => onNavigate('find')}
             className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm font-medium text-zinc-700 transition hover:text-[#f05a28] dark:text-zinc-300 dark:hover:text-[#f05a28]"
           >
-            Browse all 18 SICT spots
+            Browse all {PLACES.length} SICT spots
             <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>

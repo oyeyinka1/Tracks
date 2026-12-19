@@ -6,7 +6,7 @@ import { InfoModals } from './components/InfoModals';
 import { LandingHero } from './components/LandingHero';
 import { LandingSections } from './components/LandingSections';
 import { Navbar, type AppView } from './components/Navbar';
-import type { Place } from './data/places';
+import type { Place } from './data/graph';
 import { FEATURED_HERO_ROUTE } from './data/routes';
 
 export function App() {
@@ -38,7 +38,7 @@ export function App() {
   const handleOpenDirectionsFor = (place: Place) => {
     setToId(place.id);
     if (fromId === place.id) {
-      setFromId('sict-entrance');
+      setFromId('entrance');
     }
     setSelectedPlace(null);
     setView('directions');

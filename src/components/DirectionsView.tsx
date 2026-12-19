@@ -10,11 +10,12 @@ import {
   CornerUpLeft,
   CornerUpRight,
   MapPin,
-  MoveUpRight,
   MoveDownRight,
+  MoveUpRight,
 } from 'lucide-react';
-import { PLACES } from '../data/places';
+import { FLOORS, PLACES, type FloorId } from '../data/graph';
 import { getRoute, type StepDirection } from '../data/routes';
+import { FloorMap } from './FloorMap';
 
 interface DirectionsViewProps {
   fromId: string;
@@ -50,13 +51,25 @@ export function DirectionsView({
 }: DirectionsViewProps) {
   const route = getRoute(fromId, toId);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [activeFloor, setActiveFloor] = useState<FloorId>(
+    route.path[0]?.floor ?? 'ground'
+  );
 
   useEffect(() => {
     setActiveStepIndex(0);
+    setActiveFloor(route.path[0]?.floor ?? 'ground');
   }, [fromId, toId]);
 
   const totalSteps = route.steps.length;
   const clampedIndex = Math.min(activeStepIndex, Math.max(0, totalSteps - 1));
+
+  const selectStep = (index: number) => {
+    setActiveStepIndex(index);
+    const step = route.steps[index];
+    if (step) {
+      setActiveFloor(step.floorId);
+    }
+  };
 
   const handleSwap = () => {
     const prevFrom = fromId;
@@ -97,8 +110,12 @@ export function DirectionsView({
                 className="w-full cursor-pointer bg-transparent text-sm font-medium text-zinc-900 focus:outline-none dark:text-zinc-100"
               >
                 {PLACES.map((p) => (
-                  <option key={p.id} value={p.id} className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-                    {p.name} ({p.floor})
+                  <option
+                    key={p.id}
+                    value={p.id}
+                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
+                  >
+                    {p.name} ({FLOORS[p.floor].label})
                   </option>
                 ))}
               </select>
@@ -115,8 +132,12 @@ export function DirectionsView({
                 className="w-full cursor-pointer bg-transparent text-sm font-medium text-zinc-900 focus:outline-none dark:text-zinc-100"
               >
                 {PLACES.map((p) => (
-                  <option key={p.id} value={p.id} className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-                    {p.name} ({p.floor})
+                  <option
+                    key={p.id}
+                    value={p.id}
+                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
+                  >
+                    {p.name} ({FLOORS[p.floor].label})
                   </option>
                 ))}
               </select>
@@ -137,6 +158,16 @@ export function DirectionsView({
         <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{route.summary}</p>
       </div>
 
+      {/* Live Floor Map with animated route & auto-zoom */}
+      <div className="mt-5">
+        <FloorMap
+          activeFloor={activeFloor}
+          onChangeFloor={setActiveFloor}
+          routePath={route.path}
+          compact
+        />
+      </div>
+
       {/* Step progress bar & Next/Back controls */}
       <div className="mt-6 flex items-center justify-between gap-4">
         <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-300">
@@ -146,7 +177,7 @@ export function DirectionsView({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setActiveStepIndex((i) => Math.max(0, i - 1))}
+            onClick={() => selectStep(Math.max(0, clampedIndex - 1))}
             disabled={clampedIndex === 0}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
@@ -157,7 +188,7 @@ export function DirectionsView({
             type="button"
             onClick={() => {
               if (clampedIndex < totalSteps - 1) {
-                setActiveStepIndex((i) => i + 1);
+                selectStep(clampedIndex + 1);
               } else {
                 onBackToMap();
               }
@@ -185,7 +216,7 @@ export function DirectionsView({
             <motion.button
               key={step.id}
               type="button"
-              onClick={() => setActiveStepIndex(index)}
+              onClick={() => selectStep(index)}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: index * 0.04 }}
@@ -222,9 +253,11 @@ export function DirectionsView({
                 <p className="mt-1.5 text-sm font-medium leading-snug text-zinc-900 dark:text-zinc-100">
                   {step.instruction}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  Cue: {step.landmark}
-                </p>
+                {step.landmark ? (
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Cue: {step.landmark}
+                  </p>
+                ) : null}
               </div>
             </motion.button>
           );

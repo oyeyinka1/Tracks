@@ -1,4 +1,4 @@
-import { getPlaceById } from './places';
+import { EDGES, FLOORS, NODES, PLACES, type FloorId, type GraphEdge, type GraphNode } from './graph';
 
 export type StepDirection =
   | 'straight'
@@ -14,6 +14,7 @@ export interface RouteStep {
   landmark: string;
   direction: StepDirection;
   floor: string;
+  floorId: FloorId;
 }
 
 export interface CampusRoute {
@@ -23,288 +24,265 @@ export interface CampusRoute {
   durationMinutes: number;
   summary: string;
   steps: RouteStep[];
+  path: GraphNode[];
 }
 
 export const FEATURED_HERO_ROUTE = {
-  fromId: 'sict-entrance',
-  toId: 'csc-level-adviser',
+  fromId: 'entrance',
+  toId: 'level-adviser',
   fromLabel: 'SICT Entrance',
-  toLabel: '100L CSC Level Adviser',
-  distanceLabel: '140 M',
-  timeLabel: '2 MIN WALK',
+  toLabel: 'Level Adviser’s Office (300L)',
 };
 
-export const ROUTES: CampusRoute[] = [
-  {
-    fromId: 'sict-entrance',
-    toId: 'csc-level-adviser',
-    distanceMeters: 140,
-    durationMinutes: 2,
-    summary: 'Main foyer through Staircase A to RM 108 on the 1st Floor.',
-    steps: [
-      {
-        id: 'step-1',
-        instruction: 'Step inside the SICT Main Entrance and walk straight past the security desk.',
-        landmark: 'Faculty notice wall on your left',
-        direction: 'straight',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-2',
-        instruction: 'Continue toward the central lobby and take Staircase A up one level.',
-        landmark: 'Wide tiled stairwell beside the reception pillar',
-        direction: 'stairs-up',
-        floor: 'Ground → 1st Floor',
-      },
-      {
-        id: 'step-3',
-        instruction: 'At the 1st-floor landing, turn right onto the East Corridor.',
-        landmark: 'Glass-cased CSC departmental notice board',
-        direction: 'right',
-        floor: '1st Floor',
-      },
-      {
-        id: 'step-4',
-        instruction: 'Walk straight past the waiting bench and Faculty Officer partition.',
-        landmark: 'Room numbers 104 and 106 on your right',
-        direction: 'straight',
-        floor: '1st Floor',
-      },
-      {
-        id: 'step-5',
-        instruction: 'Arrive at RM 108 — 100L CSC Level Adviser Office on the right.',
-        landmark: 'Black nameplate beside the door',
-        direction: 'arrive',
-        floor: '1st Floor',
-      },
-    ],
-  },
-  {
-    fromId: 'sict-entrance',
-    toId: 'deans-office',
-    distanceMeters: 185,
-    durationMinutes: 3,
-    summary: 'Main foyer up Staircase A to the 2nd-floor Admin Wing.',
-    steps: [
-      {
-        id: 'step-1',
-        instruction: 'Enter through the SICT Main Entrance and head straight to the central lobby.',
-        landmark: 'Main faculty directory signboard',
-        direction: 'straight',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-2',
-        instruction: 'Climb Staircase A all the way up to the 2nd-floor landing.',
-        landmark: 'Two full flights past the 1st-floor Admin Wing',
-        direction: 'stairs-up',
-        floor: 'Ground → 2nd Floor',
-      },
-      {
-        id: 'step-3',
-        instruction: 'Turn left at the top landing toward the glass double doors.',
-        landmark: 'SICT Crest plaque on the wall',
-        direction: 'left',
-        floor: '2nd Floor',
-      },
-      {
-        id: 'step-4',
-        instruction: "Arrive at ADM 201 — Dean's Office reception and secretary counter.",
-        landmark: 'Waiting area chairs outside the glass door',
-        direction: 'arrive',
-        floor: '2nd Floor',
-      },
-    ],
-  },
-  {
-    fromId: 'sict-entrance',
-    toId: 'slr-1',
-    distanceMeters: 95,
-    durationMinutes: 1,
-    summary: 'Quick ground-floor walk to the Lecture Block.',
-    steps: [
-      {
-        id: 'step-1',
-        instruction: 'From the SICT Main Entrance, turn left along the ground-floor veranda.',
-        landmark: 'Covered walkway overlooking the front lawn',
-        direction: 'left',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-2',
-        instruction: 'Walk straight past the first corridor junction into the Lecture Block.',
-        landmark: 'Blue directional sign reading SLR 1–4',
-        direction: 'straight',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-3',
-        instruction: 'Arrive at SLR 1 — first double-door lecture room on your right.',
-        landmark: 'Room plate SLR-01 above the frame',
-        direction: 'arrive',
-        floor: 'Ground Floor',
-      },
-    ],
-  },
-  {
-    fromId: 'sict-entrance',
-    toId: 'sict-canteen',
-    distanceMeters: 120,
-    durationMinutes: 2,
-    summary: 'Through the ground lobby straight out to the Central Quad.',
-    steps: [
-      {
-        id: 'step-1',
-        instruction: 'Walk straight through the SICT Main Entrance lobby toward the back exit.',
-        landmark: 'Past Staircase A on your left',
-        direction: 'straight',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-2',
-        instruction: 'Exit onto the open Central Quad walkway and angle slightly right.',
-        landmark: 'Shaded trees and concrete seating benches',
-        direction: 'right',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-3',
-        instruction: 'Arrive at the SICT Courtyard Canteen & Print Stand.',
-        landmark: 'Photocopy kiosk next to the food counter',
-        direction: 'arrive',
-        floor: 'Ground Floor',
-      },
-    ],
-  },
-  {
-    fromId: 'sict-entrance',
-    toId: 'ground-toilets',
-    distanceMeters: 85,
-    durationMinutes: 1,
-    summary: 'Straight down the ground lobby and left by Staircase B.',
-    steps: [
-      {
-        id: 'step-1',
-        instruction: 'Enter the SICT Main Entrance and walk down the central corridor.',
-        landmark: 'Keep Staircase A behind you',
-        direction: 'straight',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-2',
-        instruction: 'Turn left at Staircase B toward the side exit passage.',
-        landmark: 'Fire extinguisher mounted on the corner pillar',
-        direction: 'left',
-        floor: 'Ground Floor',
-      },
-      {
-        id: 'step-3',
-        instruction: 'Arrive at the Ground Floor Restrooms on the left side of the passage.',
-        landmark: 'WC-G signage on the wall',
-        direction: 'arrive',
-        floor: 'Ground Floor',
-      },
-    ],
-  },
-];
+const nodesById = new Map(NODES.map((n) => [n.id, n]));
+const placesById = new Map(PLACES.map((p) => [p.id, p]));
+const placesByNodeId = new Map(PLACES.map((p) => [p.nodeId, p]));
 
-function parseFloorRank(floor: string): number {
-  if (floor.startsWith('2nd')) return 2;
-  if (floor.startsWith('1st')) return 1;
-  return 0;
+const adjacency = new Map<string, { edge: GraphEdge; node: GraphNode; cost: number }[]>();
+for (const n of NODES) adjacency.set(n.id, []);
+for (const edge of EDGES) {
+  const a = nodesById.get(edge.a);
+  const b = nodesById.get(edge.b);
+  if (!a || !b) continue;
+  const length = Math.hypot(a.x - b.x, a.y - b.y);
+  const cost =
+    edge.kind === 'stairs'
+      ? 40
+      : length + (edge.kind === 'door' ? 5 : 0);
+  adjacency.get(a.id)?.push({ edge, node: b, cost });
+  adjacency.get(b.id)?.push({ edge, node: a, cost });
+}
+
+function shortestPath(start: string, end: string) {
+  const distances = new Map<string, number>([[start, 0]]);
+  const previous = new Map<string, { id: string; edge: GraphEdge }>();
+  const pending = new Set(NODES.map((n) => n.id));
+
+  while (pending.size) {
+    let current: string | undefined;
+    let best = Infinity;
+    for (const id of pending) {
+      const d = distances.get(id) ?? Infinity;
+      if (d < best) {
+        best = d;
+        current = id;
+      }
+    }
+    if (!current || best === Infinity) break;
+    pending.delete(current);
+    if (current === end) break;
+
+    for (const link of adjacency.get(current) ?? []) {
+      const nextDist = distances.get(link.node.id) ?? Infinity;
+      const candidate = best + link.cost;
+      if (candidate < nextDist) {
+        distances.set(link.node.id, candidate);
+        previous.set(link.node.id, { id: current, edge: link.edge });
+      }
+    }
+  }
+
+  if (!distances.has(end)) return null;
+  const pathIds = [end];
+  const edges: GraphEdge[] = [];
+  let cursor = end;
+  while (cursor !== start) {
+    const prev = previous.get(cursor);
+    if (!prev) return null;
+    edges.unshift(prev.edge);
+    cursor = prev.id;
+    pathIds.unshift(cursor);
+  }
+  return {
+    nodes: pathIds.map((id) => nodesById.get(id)!),
+    edges,
+  };
+}
+
+function floorLabel(id: FloorId): string {
+  const f = FLOORS[id];
+  return f.building === 'SICT' ? f.label : `${f.label} (${f.building})`;
+}
+
+/**
+ * Computes turn direction at `here` when moving `prev -> here -> next`.
+ * Screen y points down, so positive cross product (hx*ny - hy*nx) = RIGHT,
+ * negative = LEFT, near zero = straight.
+ */
+function turnDirection(prev: GraphNode, here: GraphNode, next: GraphNode): 'left' | 'right' | 'straight' {
+  const hx = here.x - prev.x;
+  const hy = here.y - prev.y;
+  const nx = next.x - here.x;
+  const ny = next.y - here.y;
+  const hLen = Math.hypot(hx, hy);
+  const nLen = Math.hypot(nx, ny);
+  if (hLen < 1e-6 || nLen < 1e-6) return 'straight';
+
+  const sinTheta = (hx * ny - hy * nx) / (hLen * nLen);
+  if (Math.abs(sinTheta) < 0.28) return 'straight';
+  return sinTheta > 0 ? 'right' : 'left';
 }
 
 export function getRoute(fromId: string, toId: string): CampusRoute {
-  if (fromId === toId) {
-    const place = getPlaceById(toId);
-    return {
-      fromId,
-      toId,
-      distanceMeters: 0,
-      durationMinutes: 0,
-      summary: `You are already at ${place?.shortName ?? 'your destination'}.`,
-      steps: [
-        {
-          id: 'same-1',
-          instruction: `You are currently at ${place?.name ?? 'this location'}.`,
-          landmark: place?.landmarkCue ?? 'Look around for the room plate.',
-          direction: 'arrive',
-          floor: place?.floor ?? 'Ground Floor',
-        },
-      ],
-    };
+  const from = placesById.get(fromId);
+  const to = placesById.get(toId);
+  if (!from || !to) {
+    throw new Error(`Unknown place: ${!from ? fromId : toId}`);
   }
 
-  const exact = ROUTES.find((r) => r.fromId === fromId && r.toId === toId);
-  if (exact) return exact;
-
-  const fromPlace = getPlaceById(fromId);
-  const toPlace = getPlaceById(toId);
-  const fromRank = parseFloorRank(fromPlace?.floor ?? 'Ground Floor');
-  const toRank = parseFloorRank(toPlace?.floor ?? 'Ground Floor');
-  const floorDiff = toRank - fromRank;
-
-  const steps: RouteStep[] = [
-    {
-      id: 'gen-1',
-      instruction: `Start at ${fromPlace?.shortName ?? 'your starting point'} and head toward the central corridor.`,
-      landmark: fromPlace?.wing ? `Leaving ${fromPlace.wing}` : 'Follow the corridor floor markers',
-      direction: 'straight',
-      floor: fromPlace?.floor ?? 'Ground Floor',
-    },
-  ];
-
-  if (floorDiff > 0) {
-    steps.push({
-      id: 'gen-stairs-up',
-      instruction: `Take Staircase A up ${floorDiff === 1 ? 'one floor' : 'two floors'} to the ${toPlace?.floor}.`,
-      landmark: 'Central stairwell near the Admin landing',
-      direction: 'stairs-up',
-      floor: `${fromPlace?.floor ?? 'Ground'} → ${toPlace?.floor ?? 'Upper'}`,
-    });
-  } else if (floorDiff < 0) {
-    steps.push({
-      id: 'gen-stairs-down',
-      instruction: `Walk to Staircase A and head down to the ${toPlace?.floor}.`,
-      landmark: 'Exit onto the main stairwell landing',
-      direction: 'stairs-down',
-      floor: `${fromPlace?.floor ?? 'Upper'} → ${toPlace?.floor ?? 'Lower'}`,
-    });
-  } else {
-    steps.push({
-      id: 'gen-same-floor',
-      instruction: `Stay on the ${toPlace?.floor ?? 'same floor'} and follow the corridor toward ${toPlace?.wing ?? 'the target wing'}.`,
-      landmark: 'Look for directional wing plaques above junctions',
-      direction: 'right',
-      floor: toPlace?.floor ?? 'Ground Floor',
-    });
+  const found = shortestPath(from.nodeId, to.nodeId);
+  if (!found) {
+    throw new Error(`No route from ${from.name} to ${to.name}`);
   }
 
-  steps.push({
-    id: 'gen-wing',
-    instruction: `Enter the ${toPlace?.wing ?? 'target wing'} corridor and check room plates on both sides.`,
-    landmark: `Look for ${toPlace?.roomCode ?? 'the room plate'}`,
-    direction: 'straight',
-    floor: toPlace?.floor ?? 'Ground Floor',
-  });
+  let distanceUnits = 0;
+  let stairsCount = 0;
+  for (let i = 0; i < found.edges.length; i++) {
+    const edge = found.edges[i];
+    if (edge.kind === 'stairs') {
+      stairsCount++;
+    } else {
+      const a = found.nodes[i];
+      const b = found.nodes[i + 1];
+      distanceUnits += Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  }
 
-  steps.push({
-    id: 'gen-arrive',
-    instruction: `Arrive at ${toPlace?.name ?? 'your destination'}.`,
-    landmark: toPlace?.landmarkCue ?? 'Destination reached.',
-    direction: 'arrive',
-    floor: toPlace?.floor ?? 'Ground Floor',
-  });
+  const rawMeters = distanceUnits * 0.12;
+  const distanceMeters = Math.round(rawMeters);
+  const totalSeconds = rawMeters / 1.2 + stairsCount * 20;
+  const durationMinutes =
+    fromId === toId || (distanceMeters === 0 && stairsCount === 0)
+      ? 0
+      : Math.max(1, Math.round(totalSeconds / 60));
 
-  const distanceMeters = 90 + Math.abs(floorDiff) * 45 + (toPlace?.wing === fromPlace?.wing ? 0 : 40);
-  const durationMinutes = Math.max(1, Math.round(distanceMeters / 65));
+  const steps: RouteStep[] = [];
+  let headingKnown = true;
+
+  const append = (
+    instruction: string,
+    landmark: string,
+    dir: StepDirection,
+    floorId: FloorId
+  ) => {
+    steps.push({
+      id: `step-${steps.length + 1}`,
+      instruction,
+      landmark,
+      direction: dir,
+      floor: floorLabel(floorId),
+      floorId,
+    });
+  };
+
+  for (let i = 0; i < found.edges.length; i++) {
+    const edge = found.edges[i];
+    const a = found.nodes[i];
+    const b = found.nodes[i + 1];
+
+    if (edge.kind === 'stairs') {
+      const goingUp = FLOORS[b.floor].level > FLOORS[a.floor].level;
+      const dirWord = goingUp ? 'up' : 'down';
+      const stairName = a.label || b.label || 'the stairs';
+      const sentence = `Take ${stairName} ${dirWord} to the ${FLOORS[b.floor].label.toLowerCase()}.`;
+      const prevStep = steps[steps.length - 1];
+      if (prevStep && prevStep.direction !== 'arrive') {
+        prevStep.instruction = `${prevStep.instruction} ${sentence}`;
+        prevStep.direction = goingUp ? 'stairs-up' : 'stairs-down';
+        prevStep.floor = `${floorLabel(a.floor)} → ${floorLabel(b.floor)}`;
+        prevStep.floorId = b.floor;
+      } else {
+        append(
+          sentence,
+          `Head to ${floorLabel(b.floor)}`,
+          goingUp ? 'stairs-up' : 'stairs-down',
+          b.floor
+        );
+      }
+      headingKnown = false;
+      continue;
+    }
+
+    if (edge.kind === 'enter') {
+      // Exiting the starting room onto a corridor/junction
+      if (a.id === from.nodeId && b.id !== to.nodeId) {
+        append(`Exit ${from.name} into the corridor.`, '', 'straight', b.floor);
+        headingKnown = true;
+        continue;
+      }
+
+      // Entering a stairwell node before a stairs edge
+      if (b.type === 'stairs') {
+        const prevNode = i > 0 ? found.nodes[i - 1] : undefined;
+        const turn: 'left' | 'right' | 'straight' =
+          headingKnown && prevNode && prevNode.floor === a.floor
+            ? turnDirection(prevNode, a, b)
+            : 'straight';
+        if (turn === 'left' || turn === 'right') {
+          append(`Turn ${turn} toward ${b.label || 'the stairs'}.`, edge.via ?? '', turn, b.floor);
+        }
+        continue;
+      }
+
+      // Entering the destination (or an intermediate named place)
+      const place = placesByNodeId.get(b.id);
+      if (!place) continue;
+      let side = 'straight ahead';
+      if (headingKnown && i > 0 && found.nodes[i - 1].floor === a.floor) {
+        const turn = turnDirection(found.nodes[i - 1], a, b);
+        if (turn === 'left') side = 'on your left';
+        else if (turn === 'right') side = 'on your right';
+      }
+      append(`${place.name} is ${side}.`, place.cue, 'arrive', b.floor);
+      continue;
+    }
+
+    if (edge.kind === 'door') {
+      const doorName = b.label || a.label || 'the door';
+      append(`Go through ${doorName}.`, edge.via ?? '', 'straight', b.floor);
+      headingKnown = true;
+      continue;
+    }
+
+    // Walkway edge
+    const prevNode = i > 0 ? found.nodes[i - 1] : undefined;
+    const turn: 'left' | 'right' | 'straight' =
+      headingKnown && prevNode && prevNode.floor === a.floor
+        ? turnDirection(prevNode, a, b)
+        : 'straight';
+
+    const prevEdge = i > 0 ? found.edges[i - 1] : undefined;
+    const viaChanged = Boolean(
+      edge.via && prevEdge?.via && edge.via !== prevEdge.via
+    );
+
+    if (turn === 'left' || turn === 'right') {
+      append(`Turn ${turn}.`, edge.via ?? '', turn, b.floor);
+    } else if (viaChanged && edge.via) {
+      append(`Continue onto the ${edge.via}.`, '', 'straight', b.floor);
+    } else if (
+      steps.length > 0 &&
+      steps[steps.length - 1].direction === 'straight' &&
+      steps[steps.length - 1].floorId === b.floor
+    ) {
+      // Merge consecutive straight walkway edges
+    } else {
+      append('Follow the corridor.', edge.via ?? '', 'straight', b.floor);
+    }
+    headingKnown = true;
+  }
+
+  if (!steps.length) {
+    append(`You are at ${to.name}.`, to.cue, 'arrive', to.floor);
+  }
 
   return {
     fromId,
     toId,
     distanceMeters,
     durationMinutes,
-    summary: `Walk from ${fromPlace?.shortName ?? 'Start'} to ${toPlace?.shortName ?? 'Destination'} (${toPlace?.floor ?? ''}).`,
+    summary: `${from.name} to ${to.name}`,
     steps,
+    path: found.nodes,
   };
 }

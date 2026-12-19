@@ -1,5 +1,7 @@
 import type { AppView } from './Navbar';
-import { getPlaceById, type Place } from '../data/places';
+import { PLACES, type Place } from '../data/graph';
+
+const getPlaceById = (id: string) => PLACES.find((p) => p.id === id);
 
 interface FooterProps {
   onNavigate: (view: AppView) => void;
@@ -15,10 +17,10 @@ export function Footer({
   onOpenAbout,
 }: FooterProps) {
   const quickSpots = [
-    { label: '100L CSC Level Adviser', placeId: 'csc-level-adviser' },
-    { label: "Dean's Office", placeId: 'deans-office' },
-    { label: 'SLR 1–4', placeId: 'slr-1' },
-    { label: 'Canteen & Print', placeId: 'sict-canteen' },
+    { label: 'Level Adviser (300L)', placeId: 'level-adviser' },
+    { label: "Dean's Office", placeId: 'dean' },
+    { label: 'SLR 1', placeId: 'slr1' },
+    { label: 'SICT Canteen', placeId: 'canteen' },
   ];
 
   return (

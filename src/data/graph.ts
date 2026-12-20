@@ -13,7 +13,7 @@ export const FLOORS: Record<FloorId, Floor> = {
   "building": "SICT",
   "svg": "/maps/ground.svg",
   "width": 1170,
-  "height": 760
+  "height": 1040
  },
  "main-2": {
   "label": "2nd floor",
@@ -54,7 +54,7 @@ export const NODES: GraphNode[] = [
   "type": "entrance",
   "floor": "ground",
   "x": 377,
-  "y": 690,
+  "y": 952,
   "label": "SICT Entrance"
  },
  {
@@ -62,28 +62,28 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 377,
-  "y": 565
+  "y": 827
  },
  {
   "id": "j_left",
   "type": "junction",
   "floor": "ground",
   "x": 235,
-  "y": 565
+  "y": 827
  },
  {
   "id": "j_right",
   "type": "junction",
   "floor": "ground",
   "x": 765,
-  "y": 565
+  "y": 827
  },
  {
   "id": "door1",
   "type": "door",
   "floor": "ground",
   "x": 235,
-  "y": 350,
+  "y": 612,
   "label": "Door 1"
  },
  {
@@ -91,14 +91,14 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 235,
-  "y": 339
+  "y": 601
  },
  {
   "id": "lt1",
   "type": "room",
   "floor": "ground",
   "x": 235,
-  "y": 292,
+  "y": 380,
   "label": "SICT LT1"
  },
  {
@@ -106,14 +106,14 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 316,
-  "y": 339
+  "y": 601
  },
  {
   "id": "telecom",
   "type": "room",
   "floor": "ground",
   "x": 316,
-  "y": 372,
+  "y": 634,
   "label": "Telecom Lab"
  },
  {
@@ -121,14 +121,14 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 395,
-  "y": 339
+  "y": 601
  },
  {
   "id": "stairA_g",
   "type": "stairs",
   "floor": "ground",
   "x": 395,
-  "y": 371,
+  "y": 633,
   "label": "Stairs A"
  },
  {
@@ -136,14 +136,14 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 765,
-  "y": 339
+  "y": 601
  },
  {
   "id": "door2",
   "type": "door",
   "floor": "ground",
   "x": 765,
-  "y": 350,
+  "y": 612,
   "label": "Door 2"
  },
  {
@@ -151,36 +151,22 @@ export const NODES: GraphNode[] = [
   "type": "junction",
   "floor": "ground",
   "x": 856,
-  "y": 339
- },
- {
-  "id": "ns_c",
-  "type": "junction",
-  "floor": "ground",
-  "x": 856,
-  "y": 278
+  "y": 601
  },
  {
   "id": "ns_can",
   "type": "junction",
   "floor": "ground",
   "x": 856,
-  "y": 244
+  "y": 436
  },
  {
   "id": "canteen",
   "type": "room",
   "floor": "ground",
   "x": 786,
-  "y": 244,
+  "y": 436,
   "label": "SICT Canteen"
- },
- {
-  "id": "ns_b",
-  "type": "junction",
-  "floor": "ground",
-  "x": 856,
-  "y": 181
  },
  {
   "id": "ns_up",
@@ -193,30 +179,23 @@ export const NODES: GraphNode[] = [
   "id": "ue_lt2",
   "type": "junction",
   "floor": "ground",
-  "x": 951,
+  "x": 1025,
   "y": 155
  },
  {
   "id": "le_lt2",
   "type": "junction",
   "floor": "ground",
-  "x": 951,
-  "y": 339
+  "x": 1025,
+  "y": 601
  },
  {
   "id": "lt2",
   "type": "room",
   "floor": "ground",
-  "x": 951,
-  "y": 230,
-  "label": "SICT LT2"
- },
- {
-  "id": "ue_right",
-  "type": "junction",
-  "floor": "ground",
   "x": 1025,
-  "y": 155
+  "y": 367,
+  "label": "SICT LT2"
  },
  {
   "id": "dept_entry",
@@ -402,6 +381,51 @@ export const NODES: GraphNode[] = [
   "x": 31,
   "y": 23,
   "label": "Dean’s Secretary"
+ },
+ {
+  "id": "uw_comp",
+  "type": "junction",
+  "floor": "ground",
+  "x": 393,
+  "y": 155
+ },
+ {
+  "id": "comp_lab",
+  "type": "room",
+  "floor": "ground",
+  "x": 393,
+  "y": 123,
+  "label": "Comp. Eng. Lab"
+ },
+ {
+  "id": "uw_lib",
+  "type": "junction",
+  "floor": "ground",
+  "x": 325,
+  "y": 155
+ },
+ {
+  "id": "lib_stairs",
+  "type": "room",
+  "floor": "ground",
+  "x": 325,
+  "y": 125,
+  "label": "Stairs to SICT Library"
+ },
+ {
+  "id": "uw_w",
+  "type": "junction",
+  "floor": "ground",
+  "x": 145,
+  "y": 155
+ },
+ {
+  "id": "common_room",
+  "type": "room",
+  "floor": "ground",
+  "x": 145,
+  "y": 192,
+  "label": "Common room"
  },
  {
   "id": "stairE_g",
@@ -806,33 +830,9 @@ export const EDGES: GraphEdge[] = [
   "via": "top walkway"
  },
  {
-  "a": "tw_ns",
-  "b": "ns_c",
-  "kind": "walk",
-  "via": "main walkway"
- },
- {
-  "a": "ns_c",
-  "b": "ns_can",
-  "kind": "walk",
-  "via": "main walkway"
- },
- {
   "a": "ns_can",
   "b": "canteen",
   "kind": "enter"
- },
- {
-  "a": "ns_can",
-  "b": "ns_b",
-  "kind": "walk",
-  "via": "main walkway"
- },
- {
-  "a": "ns_b",
-  "b": "ns_up",
-  "kind": "walk",
-  "via": "main walkway"
  },
  {
   "a": "ns_up",
@@ -850,12 +850,6 @@ export const EDGES: GraphEdge[] = [
   "a": "ue_lt2",
   "b": "lt2",
   "kind": "enter"
- },
- {
-  "a": "ue_lt2",
-  "b": "ue_right",
-  "kind": "walk",
-  "via": "upper walkway to SICT LT2"
  },
  {
   "a": "tw_ns",
@@ -937,12 +931,6 @@ export const EDGES: GraphEdge[] = [
   "via": "right wing"
  },
  {
-  "a": "r_bot",
-  "b": "ue_right",
-  "kind": "walk",
-  "via": "right wing"
- },
- {
   "a": "stairA_g",
   "b": "m2_stA",
   "kind": "stairs"
@@ -1007,6 +995,57 @@ export const EDGES: GraphEdge[] = [
  {
   "a": "m3_sj",
   "b": "sec",
+  "kind": "enter"
+ },
+ {
+  "a": "tw_ns",
+  "b": "ns_can",
+  "kind": "walk",
+  "via": "main walkway"
+ },
+ {
+  "a": "ns_can",
+  "b": "ns_up",
+  "kind": "walk",
+  "via": "main walkway"
+ },
+ {
+  "a": "r_bot",
+  "b": "ue_lt2",
+  "kind": "walk",
+  "via": "right wing"
+ },
+ {
+  "a": "ns_up",
+  "b": "uw_comp",
+  "kind": "walk",
+  "via": "upper walkway"
+ },
+ {
+  "a": "uw_comp",
+  "b": "uw_lib",
+  "kind": "walk",
+  "via": "upper walkway"
+ },
+ {
+  "a": "uw_lib",
+  "b": "uw_w",
+  "kind": "walk",
+  "via": "upper walkway"
+ },
+ {
+  "a": "uw_comp",
+  "b": "comp_lab",
+  "kind": "enter"
+ },
+ {
+  "a": "uw_lib",
+  "b": "lib_stairs",
+  "kind": "enter"
+ },
+ {
+  "a": "uw_w",
+  "b": "common_room",
   "kind": "enter"
  },
  {
@@ -1361,7 +1400,7 @@ export const PLACES: Place[] = [
   "floor": "ground",
   "building": "SICT",
   "nodeId": "lt2",
-  "cue": "Between the two walkways marked “way out to SICT LT2”. Entrances face both.",
+  "cue": "Between the two walkways marked “way out to SICT LT2”, east of the main walkway. Entrances face both.",
   "tags": [
    "lt2",
    "lecture theatre",
@@ -1632,6 +1671,48 @@ export const PLACES: Place[] = [
    "software engineering"
   ],
   "confirmed": false
+ },
+ {
+  "id": "comp-eng-lab",
+  "name": "Comp. Eng. Lab",
+  "category": "lab",
+  "floor": "ground",
+  "building": "SICT",
+  "nodeId": "comp_lab",
+  "cue": "North side of the upper walkway.",
+  "tags": [
+   "comp eng",
+   "computer engineering",
+   "lab"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "sict-library",
+  "name": "SICT Library (upstairs)",
+  "category": "library",
+  "floor": "ground",
+  "building": "SICT",
+  "nodeId": "lib_stairs",
+  "cue": "Take the stairs on the north side of the upper walkway.",
+  "tags": [
+   "library",
+   "books"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "common-room",
+  "name": "Common room",
+  "category": "common",
+  "floor": "ground",
+  "building": "SICT",
+  "nodeId": "common_room",
+  "cue": "West end of the upper walkway, beside LT1.",
+  "tags": [
+   "common room"
+  ],
+  "confirmed": true
  },
  {
   "id": "dept-class-2f",

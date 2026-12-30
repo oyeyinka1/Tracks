@@ -50,6 +50,7 @@ export function Footer({
             </p>
             <ul className="mt-3 space-y-2 text-xs">
               {[
+                { label: 'Home', view: 'landing' as const },
                 { label: 'Map', view: 'map' as const },
                 { label: 'Find a place', view: 'find' as const },
                 { label: 'Lecturers', view: 'lecturers' as const },

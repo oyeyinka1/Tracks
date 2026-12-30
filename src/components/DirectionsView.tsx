@@ -9,6 +9,8 @@ import {
   CircleDot,
   CornerUpLeft,
   CornerUpRight,
+  Flag,
+  Home,
   MapPin,
   MoveDownRight,
   MoveUpRight,
@@ -23,6 +25,8 @@ interface DirectionsViewProps {
   onChangeFrom: (id: string) => void;
   onChangeTo: (id: string) => void;
   onBackToMap: () => void;
+  onBackToHome?: () => void;
+  onReportStep?: (stepId: string) => void;
 }
 
 function StepIcon({ direction }: { direction: StepDirection }) {
@@ -48,6 +52,8 @@ export function DirectionsView({
   onChangeFrom,
   onChangeTo,
   onBackToMap,
+  onBackToHome,
+  onReportStep,
 }: DirectionsViewProps) {
   const route = getRoute(fromId, toId);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
@@ -79,15 +85,27 @@ export function DirectionsView({
 
   return (
     <section className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:px-6 md:pb-16 lg:px-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={onBackToMap}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to map
-        </button>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onBackToMap}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to map
+          </button>
+          {onBackToHome ? (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Home
+            </button>
+          ) : null}
+        </div>
 
         <div className="font-mono-label flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
           <span>{route.distanceMeters} M</span>
@@ -169,10 +187,23 @@ export function DirectionsView({
       </div>
 
       {/* Step progress bar & Next/Back controls */}
-      <div className="mt-6 flex items-center justify-between gap-4">
-        <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-300">
-          Step {clampedIndex + 1} of {totalSteps}
-        </span>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-mono-label text-xs font-medium uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-300">
+            Step {clampedIndex + 1} of {totalSteps}
+          </span>
+
+          {onReportStep && route.steps[clampedIndex] ? (
+            <button
+              type="button"
+              onClick={() => onReportStep(route.steps[clampedIndex].id)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-600 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              Report this step
+            </button>
+          ) : null}
+        </div>
 
         <div className="flex items-center gap-2">
           <button

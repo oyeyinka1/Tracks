@@ -1,5 +1,5 @@
 // Generated from the SICT map drawings. Coordinates are in each floor's own SVG viewBox.
-export type FloorId = 'ground' | 'main-2' | 'main-3' | 'dept-2' | 'dept-3';
+export type FloorId = 'ground' | 'main-2' | 'main-3' | 'dept-2' | 'dept-3' | 'ce-2';
 export type NodeType = 'entrance' | 'junction' | 'door' | 'stairs' | 'room';
 export type EdgeKind = 'walk' | 'door' | 'enter' | 'stairs';
 export interface Floor { label: string; level: number; building: string; svg: string; width: number; height: number }
@@ -12,8 +12,16 @@ export const FLOORS: Record<FloorId, Floor> = {
   "level": 1,
   "building": "SICT",
   "svg": "/maps/ground.svg",
-  "width": 1170,
+  "width": 1460,
   "height": 1040
+ },
+ "ce-2": {
+  "label": "2nd floor",
+  "level": 2,
+  "building": "Computer Engineering building",
+  "svg": "/maps/ce-2f.svg",
+  "width": 293,
+  "height": 195
  },
  "main-2": {
   "label": "2nd floor",
@@ -176,28 +184,6 @@ export const NODES: GraphNode[] = [
   "y": 155
  },
  {
-  "id": "ue_lt2",
-  "type": "junction",
-  "floor": "ground",
-  "x": 1025,
-  "y": 155
- },
- {
-  "id": "le_lt2",
-  "type": "junction",
-  "floor": "ground",
-  "x": 1025,
-  "y": 601
- },
- {
-  "id": "lt2",
-  "type": "room",
-  "floor": "ground",
-  "x": 1025,
-  "y": 367,
-  "label": "SICT LT2"
- },
- {
   "id": "dept_entry",
   "type": "junction",
   "floor": "ground",
@@ -284,13 +270,6 @@ export const NODES: GraphNode[] = [
   "x": 1040,
   "y": 91,
   "label": "SLR 4"
- },
- {
-  "id": "r_bot",
-  "type": "junction",
-  "floor": "ground",
-  "x": 1025,
-  "y": 135
  },
  {
   "id": "m2_stA",
@@ -431,8 +410,8 @@ export const NODES: GraphNode[] = [
   "id": "stairE_g",
   "type": "stairs",
   "floor": "ground",
-  "x": 959,
-  "y": 48,
+  "x": 952,
+  "y": 34,
   "label": "Stairs E"
  },
  {
@@ -747,6 +726,360 @@ export const NODES: GraphNode[] = [
   "x": 419,
   "y": 229,
   "label": "HOD Data Science Office"
+ },
+ {
+  "id": "g_gate",
+  "type": "junction",
+  "floor": "ground",
+  "x": 856,
+  "y": 122
+ },
+ {
+  "id": "garden_in",
+  "type": "junction",
+  "floor": "ground",
+  "x": 884,
+  "y": 122
+ },
+ {
+  "id": "g_mid",
+  "type": "junction",
+  "floor": "ground",
+  "x": 959,
+  "y": 122
+ },
+ {
+  "id": "garden_right",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1004,
+  "y": 64
+ },
+ {
+  "id": "ue_exit",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1175,
+  "y": 155,
+  "label": "Exit"
+ },
+ {
+  "id": "out_n",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1325,
+  "y": 155
+ },
+ {
+  "id": "lt2",
+  "type": "room",
+  "floor": "ground",
+  "x": 1325,
+  "y": 367,
+  "label": "SICT LT2"
+ },
+ {
+  "id": "le_end",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1172,
+  "y": 601
+ },
+ {
+  "id": "out_s",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1325,
+  "y": 601
+ },
+ {
+  "id": "r_w_top",
+  "type": "junction",
+  "floor": "ground",
+  "x": 822,
+  "y": 601
+ },
+ {
+  "id": "rw_it",
+  "type": "junction",
+  "floor": "ground",
+  "x": 822,
+  "y": 685
+ },
+ {
+  "id": "it_lab",
+  "type": "room",
+  "floor": "ground",
+  "x": 861,
+  "y": 685,
+  "label": "Information Tech Lab"
+ },
+ {
+  "id": "rw_tw",
+  "type": "junction",
+  "floor": "ground",
+  "x": 822,
+  "y": 729
+ },
+ {
+  "id": "ce_toilet_w",
+  "type": "room",
+  "floor": "ground",
+  "x": 861,
+  "y": 729,
+  "label": "Toilet (Computer Engineering, west)"
+ },
+ {
+  "id": "rw_hw",
+  "type": "junction",
+  "floor": "ground",
+  "x": 822,
+  "y": 777
+ },
+ {
+  "id": "hw_lab",
+  "type": "room",
+  "floor": "ground",
+  "x": 861,
+  "y": 777,
+  "label": "Computer Hardware Lab"
+ },
+ {
+  "id": "r_w_bot",
+  "type": "junction",
+  "floor": "ground",
+  "x": 822,
+  "y": 837
+ },
+ {
+  "id": "r_s1",
+  "type": "junction",
+  "floor": "ground",
+  "x": 935,
+  "y": 837
+ },
+ {
+  "id": "r_e_bot",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1150,
+  "y": 837
+ },
+ {
+  "id": "re_721",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1150,
+  "y": 721
+ },
+ {
+  "id": "re_674",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1150,
+  "y": 674
+ },
+ {
+  "id": "r_e_top",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1150,
+  "y": 601
+ },
+ {
+  "id": "cb_door",
+  "type": "door",
+  "floor": "ground",
+  "x": 935,
+  "y": 819,
+  "label": "Computer Engineering door"
+ },
+ {
+  "id": "cb_in",
+  "type": "junction",
+  "floor": "ground",
+  "x": 935,
+  "y": 776
+ },
+ {
+  "id": "stairC_g",
+  "type": "stairs",
+  "floor": "ground",
+  "x": 935,
+  "y": 747,
+  "label": "Stairs C"
+ },
+ {
+  "id": "ra_bot",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 776
+ },
+ {
+  "id": "ra_off",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 746
+ },
+ {
+  "id": "ce_office",
+  "type": "room",
+  "floor": "ground",
+  "x": 1103,
+  "y": 746,
+  "label": "Office (Computer Engineering)"
+ },
+ {
+  "id": "ra_p2",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 721
+ },
+ {
+  "id": "ed2",
+  "type": "door",
+  "floor": "ground",
+  "x": 1133,
+  "y": 721,
+  "label": "East door"
+ },
+ {
+  "id": "ra_hw",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 698
+ },
+ {
+  "id": "ce_hw",
+  "type": "room",
+  "floor": "ground",
+  "x": 1103,
+  "y": 698,
+  "label": "Comp. Eng. Hardware Lab"
+ },
+ {
+  "id": "ra_p1",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 674
+ },
+ {
+  "id": "ed1",
+  "type": "door",
+  "floor": "ground",
+  "x": 1133,
+  "y": 674,
+  "label": "East door (LT2 exit)"
+ },
+ {
+  "id": "ra_d",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 655
+ },
+ {
+  "id": "stairD_g",
+  "type": "stairs",
+  "floor": "ground",
+  "x": 1048,
+  "y": 655,
+  "label": "Stairs D"
+ },
+ {
+  "id": "ra_tw",
+  "type": "junction",
+  "floor": "ground",
+  "x": 1070,
+  "y": 643
+ },
+ {
+  "id": "ce_toilet_e",
+  "type": "room",
+  "floor": "ground",
+  "x": 1103,
+  "y": 643,
+  "label": "Toilet (Computer Engineering, east wing)"
+ },
+ {
+  "id": "sw_j",
+  "type": "junction",
+  "floor": "ground",
+  "x": 935,
+  "y": 918
+ },
+ {
+  "id": "software_lab",
+  "type": "room",
+  "floor": "ground",
+  "x": 740,
+  "y": 918,
+  "label": "Software Lab"
+ },
+ {
+  "id": "stairC_2",
+  "type": "stairs",
+  "floor": "ce-2",
+  "x": 100,
+  "y": 123,
+  "label": "Stairs C"
+ },
+ {
+  "id": "c2_c",
+  "type": "junction",
+  "floor": "ce-2",
+  "x": 100,
+  "y": 147
+ },
+ {
+  "id": "c2_il",
+  "type": "junction",
+  "floor": "ce-2",
+  "x": 68,
+  "y": 147
+ },
+ {
+  "id": "intel",
+  "type": "room",
+  "floor": "ce-2",
+  "x": 68,
+  "y": 172,
+  "label": "Intelligent Systems Lab"
+ },
+ {
+  "id": "c2_br",
+  "type": "junction",
+  "floor": "ce-2",
+  "x": 227,
+  "y": 147
+ },
+ {
+  "id": "c2_dj",
+  "type": "junction",
+  "floor": "ce-2",
+  "x": 227,
+  "y": 31
+ },
+ {
+  "id": "stairD_2",
+  "type": "stairs",
+  "floor": "ce-2",
+  "x": 208,
+  "y": 31,
+  "label": "Stairs D"
+ },
+ {
+  "id": "mech",
+  "type": "room",
+  "floor": "ce-2",
+  "x": 260,
+  "y": 31,
+  "label": "Mechatronics Lab"
  }
 ];
 export const EDGES: GraphEdge[] = [
@@ -782,7 +1115,7 @@ export const EDGES: GraphEdge[] = [
   "a": "tw1",
   "b": "tw_a",
   "kind": "walk",
-  "via": "top walkway"
+  "via": "lower walkway"
  },
  {
   "a": "tw_a",
@@ -793,7 +1126,7 @@ export const EDGES: GraphEdge[] = [
   "a": "tw_a",
   "b": "tw_s",
   "kind": "walk",
-  "via": "top walkway"
+  "via": "lower walkway"
  },
  {
   "a": "tw_s",
@@ -804,7 +1137,7 @@ export const EDGES: GraphEdge[] = [
   "a": "tw_s",
   "b": "tw2",
   "kind": "walk",
-  "via": "top walkway"
+  "via": "lower walkway"
  },
  {
   "a": "j_entrance",
@@ -824,12 +1157,6 @@ export const EDGES: GraphEdge[] = [
   "kind": "door"
  },
  {
-  "a": "tw2",
-  "b": "tw_ns",
-  "kind": "walk",
-  "via": "top walkway"
- },
- {
   "a": "ns_can",
   "b": "canteen",
   "kind": "enter"
@@ -839,34 +1166,6 @@ export const EDGES: GraphEdge[] = [
   "b": "dept_entry",
   "kind": "walk",
   "via": "main walkway"
- },
- {
-  "a": "ns_up",
-  "b": "ue_lt2",
-  "kind": "walk",
-  "via": "upper walkway to SICT LT2"
- },
- {
-  "a": "ue_lt2",
-  "b": "lt2",
-  "kind": "enter"
- },
- {
-  "a": "tw_ns",
-  "b": "le_lt2",
-  "kind": "walk",
-  "via": "lower walkway to SICT LT2"
- },
- {
-  "a": "le_lt2",
-  "b": "lt2",
-  "kind": "enter"
- },
- {
-  "a": "dept_entry",
-  "b": "w_slr1",
-  "kind": "walk",
-  "via": "left wing"
  },
  {
   "a": "w_slr1",
@@ -923,12 +1222,6 @@ export const EDGES: GraphEdge[] = [
   "a": "r_slr4",
   "b": "slr4",
   "kind": "enter"
- },
- {
-  "a": "r_slr4",
-  "b": "r_bot",
-  "kind": "walk",
-  "via": "right wing"
  },
  {
   "a": "stairA_g",
@@ -1010,12 +1303,6 @@ export const EDGES: GraphEdge[] = [
   "via": "main walkway"
  },
  {
-  "a": "r_bot",
-  "b": "ue_lt2",
-  "kind": "walk",
-  "via": "right wing"
- },
- {
   "a": "ns_up",
   "b": "uw_comp",
   "kind": "walk",
@@ -1046,11 +1333,6 @@ export const EDGES: GraphEdge[] = [
  {
   "a": "uw_w",
   "b": "common_room",
-  "kind": "enter"
- },
- {
-  "a": "t_mid",
-  "b": "stairE_g",
   "kind": "enter"
  },
  {
@@ -1285,6 +1567,333 @@ export const EDGES: GraphEdge[] = [
   "a": "d3_hds_j",
   "b": "d3_hds",
   "kind": "enter"
+ },
+ {
+  "a": "dept_entry",
+  "b": "g_gate",
+  "kind": "walk",
+  "via": "left wing"
+ },
+ {
+  "a": "g_gate",
+  "b": "w_slr1",
+  "kind": "walk",
+  "via": "left wing"
+ },
+ {
+  "a": "g_gate",
+  "b": "garden_in",
+  "kind": "walk",
+  "via": "garden access"
+ },
+ {
+  "a": "garden_in",
+  "b": "g_mid",
+  "kind": "walk",
+  "via": "garden walkway"
+ },
+ {
+  "a": "g_mid",
+  "b": "garden_right",
+  "kind": "walk",
+  "via": "garden walkway"
+ },
+ {
+  "a": "garden_right",
+  "b": "r_slr3",
+  "kind": "walk",
+  "via": "garden walkway to SLR 3"
+ },
+ {
+  "a": "garden_right",
+  "b": "r_slr4",
+  "kind": "walk",
+  "via": "garden walkway to SLR 4"
+ },
+ {
+  "a": "t_mid",
+  "b": "stairE_g",
+  "kind": "enter"
+ },
+ {
+  "a": "ns_up",
+  "b": "ue_exit",
+  "kind": "walk",
+  "via": "upper walkway"
+ },
+ {
+  "a": "ue_exit",
+  "b": "out_n",
+  "kind": "walk",
+  "via": "path outside to LT2"
+ },
+ {
+  "a": "out_n",
+  "b": "lt2",
+  "kind": "enter"
+ },
+ {
+  "a": "tw_ns",
+  "b": "r_e_top",
+  "kind": "walk",
+  "via": "lower walkway"
+ },
+ {
+  "a": "r_e_top",
+  "b": "le_end",
+  "kind": "walk",
+  "via": "lower walkway"
+ },
+ {
+  "a": "le_end",
+  "b": "out_s",
+  "kind": "walk",
+  "via": "path outside to LT2"
+ },
+ {
+  "a": "out_s",
+  "b": "lt2",
+  "kind": "enter"
+ },
+ {
+  "a": "tw2",
+  "b": "r_w_top",
+  "kind": "walk",
+  "via": "lower walkway"
+ },
+ {
+  "a": "r_w_top",
+  "b": "tw_ns",
+  "kind": "walk",
+  "via": "lower walkway"
+ },
+ {
+  "a": "r_w_top",
+  "b": "rw_it",
+  "kind": "walk",
+  "via": "path west of the Computer Engineering building"
+ },
+ {
+  "a": "rw_it",
+  "b": "it_lab",
+  "kind": "enter"
+ },
+ {
+  "a": "rw_it",
+  "b": "rw_tw",
+  "kind": "walk",
+  "via": "path west of the Computer Engineering building"
+ },
+ {
+  "a": "rw_tw",
+  "b": "ce_toilet_w",
+  "kind": "enter"
+ },
+ {
+  "a": "rw_tw",
+  "b": "rw_hw",
+  "kind": "walk",
+  "via": "path west of the Computer Engineering building"
+ },
+ {
+  "a": "rw_hw",
+  "b": "hw_lab",
+  "kind": "enter"
+ },
+ {
+  "a": "rw_hw",
+  "b": "r_w_bot",
+  "kind": "walk",
+  "via": "path west of the Computer Engineering building"
+ },
+ {
+  "a": "r_w_bot",
+  "b": "r_s1",
+  "kind": "walk",
+  "via": "path south of the Computer Engineering building"
+ },
+ {
+  "a": "r_s1",
+  "b": "r_e_bot",
+  "kind": "walk",
+  "via": "path south of the Computer Engineering building"
+ },
+ {
+  "a": "r_e_bot",
+  "b": "re_721",
+  "kind": "walk",
+  "via": "path east of the Computer Engineering building"
+ },
+ {
+  "a": "re_721",
+  "b": "re_674",
+  "kind": "walk",
+  "via": "path east of the Computer Engineering building"
+ },
+ {
+  "a": "re_674",
+  "b": "r_e_top",
+  "kind": "walk",
+  "via": "path east of the Computer Engineering building"
+ },
+ {
+  "a": "r_s1",
+  "b": "cb_door",
+  "kind": "walk"
+ },
+ {
+  "a": "cb_door",
+  "b": "cb_in",
+  "kind": "door"
+ },
+ {
+  "a": "cb_in",
+  "b": "stairC_g",
+  "kind": "enter"
+ },
+ {
+  "a": "cb_in",
+  "b": "ra_bot",
+  "kind": "walk",
+  "via": "base corridor"
+ },
+ {
+  "a": "ra_bot",
+  "b": "ra_off",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_off",
+  "b": "ce_office",
+  "kind": "enter"
+ },
+ {
+  "a": "ra_off",
+  "b": "ra_p2",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_p2",
+  "b": "ed2",
+  "kind": "walk",
+  "via": "passage"
+ },
+ {
+  "a": "ed2",
+  "b": "re_721",
+  "kind": "door"
+ },
+ {
+  "a": "ra_p2",
+  "b": "ra_hw",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_hw",
+  "b": "ce_hw",
+  "kind": "enter"
+ },
+ {
+  "a": "ra_hw",
+  "b": "ra_p1",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_p1",
+  "b": "ed1",
+  "kind": "walk",
+  "via": "passage"
+ },
+ {
+  "a": "ed1",
+  "b": "re_674",
+  "kind": "door"
+ },
+ {
+  "a": "ra_p1",
+  "b": "ra_d",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_d",
+  "b": "stairD_g",
+  "kind": "enter"
+ },
+ {
+  "a": "ra_d",
+  "b": "ra_tw",
+  "kind": "walk",
+  "via": "right wing corridor"
+ },
+ {
+  "a": "ra_tw",
+  "b": "ce_toilet_e",
+  "kind": "enter"
+ },
+ {
+  "a": "r_s1",
+  "b": "sw_j",
+  "kind": "walk",
+  "via": "path to the Software Lab"
+ },
+ {
+  "a": "sw_j",
+  "b": "software_lab",
+  "kind": "enter"
+ },
+ {
+  "a": "stairC_g",
+  "b": "stairC_2",
+  "kind": "stairs"
+ },
+ {
+  "a": "stairD_g",
+  "b": "stairD_2",
+  "kind": "stairs"
+ },
+ {
+  "a": "stairC_2",
+  "b": "c2_c",
+  "kind": "walk",
+  "via": "corridor"
+ },
+ {
+  "a": "c2_c",
+  "b": "c2_il",
+  "kind": "walk",
+  "via": "corridor"
+ },
+ {
+  "a": "c2_il",
+  "b": "intel",
+  "kind": "enter"
+ },
+ {
+  "a": "c2_c",
+  "b": "c2_br",
+  "kind": "walk",
+  "via": "corridor"
+ },
+ {
+  "a": "c2_br",
+  "b": "c2_dj",
+  "kind": "walk",
+  "via": "corridor"
+ },
+ {
+  "a": "c2_dj",
+  "b": "stairD_2",
+  "kind": "enter"
+ },
+ {
+  "a": "c2_dj",
+  "b": "mech",
+  "kind": "enter"
  }
 ];
 export interface Person { id: string; name: string; department: string; placeId: string }
@@ -1400,7 +2009,7 @@ export const PLACES: Place[] = [
   "floor": "ground",
   "building": "SICT",
   "nodeId": "lt2",
-  "cue": "Between the two walkways marked “way out to SICT LT2”, east of the main walkway. Entrances face both.",
+  "cue": "Outside the walkway area, east of the two walkways. Follow either walkway to its east end, then go outside to LT2.",
   "tags": [
    "lt2",
    "lecture theatre",
@@ -1671,6 +2280,134 @@ export const PLACES: Place[] = [
    "software engineering"
   ],
   "confirmed": false
+ },
+ {
+  "id": "it-lab",
+  "name": "Information Tech Lab",
+  "category": "lab",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "it_lab",
+  "cue": "West side of the Computer Engineering building, first door from the north.",
+  "tags": [
+   "info tech",
+   "information technology",
+   "lab"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "toilet-ce-west",
+  "name": "Toilet (Computer Engineering, west)",
+  "category": "toilet",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "ce_toilet_w",
+  "cue": "West side of the Computer Engineering building, between the Info Tech Lab and the Hardware Lab.",
+  "tags": [
+   "toilet",
+   "restroom"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "hardware-lab",
+  "name": "Computer Hardware Lab",
+  "category": "lab",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "hw_lab",
+  "cue": "West side of the Computer Engineering building, last door.",
+  "tags": [
+   "hardware",
+   "computer hardware",
+   "lab"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "ce-hardware-lab",
+  "name": "Comp. Eng. Hardware Lab",
+  "category": "lab",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "ce_hw",
+  "cue": "East wing of the Computer Engineering building.",
+  "tags": [
+   "comp eng",
+   "hardware",
+   "lab"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "ce-office",
+  "name": "Office (Computer Engineering)",
+  "category": "office",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "ce_office",
+  "cue": "East wing of the Computer Engineering building.",
+  "tags": [
+   "office"
+  ],
+  "confirmed": false
+ },
+ {
+  "id": "toilet-ce-east",
+  "name": "Toilet (Computer Engineering, east wing)",
+  "category": "toilet",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "ce_toilet_e",
+  "cue": "East wing of the Computer Engineering building, near the top.",
+  "tags": [
+   "toilet",
+   "restroom"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "software-lab",
+  "name": "Software Lab",
+  "category": "lab",
+  "floor": "ground",
+  "building": "Computer Engineering building",
+  "nodeId": "software_lab",
+  "cue": "South of the Computer Engineering building, reached from its south side. Part of the rest of the Computer Engineering block.",
+  "tags": [
+   "software",
+   "lab"
+  ],
+  "confirmed": false
+ },
+ {
+  "id": "intelligent-systems-lab",
+  "name": "Intelligent Systems Lab",
+  "category": "lab",
+  "floor": "ce-2",
+  "building": "Computer Engineering building",
+  "nodeId": "intel",
+  "cue": "2nd floor, at the back of the U.",
+  "tags": [
+   "intelligent systems",
+   "lab"
+  ],
+  "confirmed": true
+ },
+ {
+  "id": "mechatronics-lab",
+  "name": "Mechatronics Lab",
+  "category": "lab",
+  "floor": "ce-2",
+  "building": "Computer Engineering building",
+  "nodeId": "mech",
+  "cue": "2nd floor, at the far right end.",
+  "tags": [
+   "mechatronics",
+   "lab"
+  ],
+  "confirmed": true
  },
  {
   "id": "comp-eng-lab",

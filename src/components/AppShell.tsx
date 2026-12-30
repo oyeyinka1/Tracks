@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowLeft,
   ChevronRight,
   MapPin,
   Search,
@@ -198,9 +199,10 @@ export function AppShell({
           <button
             type="button"
             onClick={onBackToHero}
-            className="cursor-pointer rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
-            Back to overview
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to home
           </button>
         </div>
 
@@ -294,6 +296,14 @@ export function AppShell({
   if (mode === 'help') {
     return (
       <section className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:px-6 md:pb-16 lg:px-8">
+        <button
+          type="button"
+          onClick={onBackToHero}
+          className="mb-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to home
+        </button>
         <p className="font-mono-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#f05a28]">
           How Tracks Works
         </p>
@@ -347,6 +357,20 @@ export function AppShell({
 
   return (
     <section className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 lg:px-8">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBackToHero}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Home
+        </button>
+        <span className="font-mono-label text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+          Map explorer
+        </span>
+      </div>
+
       {/* Large search bar */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" />

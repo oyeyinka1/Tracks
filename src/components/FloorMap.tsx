@@ -18,6 +18,10 @@ interface FloorMapProps {
   selectedPlaceId?: string | null;
   onSelectPlace?: (place: Place) => void;
   compact?: boolean;
+  fill?: boolean;
+  frameless?: boolean;
+  hideHeader?: boolean;
+  hideRouteFloors?: boolean;
 }
 
 const FLOOR_IDS = Object.keys(FLOORS) as FloorId[];
@@ -38,6 +42,10 @@ export function FloorMap({
   selectedPlaceId,
   onSelectPlace,
   compact = false,
+  fill = false,
+  frameless = false,
+  hideHeader = false,
+  hideRouteFloors = false,
 }: FloorMapProps) {
   const [zoomToRoute, setZoomToRoute] = useState(true);
   const [missingSvgFloors, setMissingSvgFloors] = useState<Record<string, boolean>>({});
@@ -169,8 +177,19 @@ export function FloorMap({
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60">
+    <div
+      className={
+        fill
+          ? `flex h-full w-full flex-col overflow-hidden ${
+              frameless
+                ? ''
+                : 'rounded-3xl border border-zinc-200/90 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60'
+            }`
+          : 'overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60'
+      }
+    >
       {/* Header & Building / Floor Switcher */}
+      {!hideHeader ? (
       <div className="flex flex-col gap-2.5 border-b border-zinc-200/80 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/90">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -262,11 +281,16 @@ export function FloorMap({
           </div>
         </div>
       </div>
+      ) : null}
 
       {/* Interactive SVG Canvas */}
       <div
         className={`relative w-full overflow-hidden bg-[#f7f4ec] dark:bg-[#14171d] ${
-          compact ? 'h-[280px] sm:h-[340px]' : 'h-[380px] sm:h-[480px]'
+          fill
+            ? 'min-h-0 flex-1'
+            : compact
+              ? 'h-[280px] sm:h-[340px]'
+              : 'h-[380px] sm:h-[480px]'
         }`}
       >
         <svg
@@ -482,7 +506,7 @@ export function FloorMap({
         ) : null}
 
         {/* Multi-floor route indicator */}
-        {routeFloors.length > 1 ? (
+        {!hideRouteFloors && routeFloors.length > 1 ? (
           <div className="absolute bottom-3 right-3 z-20 flex flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-[11px] shadow-sm backdrop-blur-sm dark:border-zinc-700 dark:bg-zinc-900/95">
             <span className="font-mono-label text-zinc-500 dark:text-zinc-400">
               Route floors:

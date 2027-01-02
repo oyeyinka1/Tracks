@@ -191,12 +191,14 @@ export function App() {
         </Suspense>
       </main>
 
-      <Footer
-        onNavigate={navigateTo}
-        onQuickRoute={handleOpenDirectionsFor}
-        onOpenReport={() => openReport()}
-        onOpenAbout={() => setModal('about')}
-      />
+      {view !== 'directions' ? (
+        <Footer
+          onNavigate={navigateTo}
+          onQuickRoute={handleOpenDirectionsFor}
+          onOpenReport={() => openReport()}
+          onOpenAbout={() => setModal('about')}
+        />
+      ) : null}
 
       <InfoModals modal={modal} reportContext={reportContext} onClose={closeModal} />
     </div>

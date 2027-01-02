@@ -120,6 +120,7 @@ export function DirectionsView({
           frameless
           hideHeader
           hideRouteFloors
+          controlsClassName="left-3 top-16 sm:top-24"
           activeFloor={activeFloor}
           onChangeFloor={setActiveFloor}
           routePath={route.path}

@@ -1,6 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { motion } from 'framer-motion';
-import { Bug, Layers, Maximize2, RotateCcw } from 'lucide-react';
+import { Bug, Layers, Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 import {
   EDGES,
   FLOORS,
@@ -22,7 +29,19 @@ interface FloorMapProps {
   frameless?: boolean;
   hideHeader?: boolean;
   hideRouteFloors?: boolean;
+  controlsClassName?: string;
 }
+
+interface ViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+type ViewMode = 'route' | 'full' | 'manual';
+
+const MAX_ZOOM_FACTOR = 5;
 
 const FLOOR_IDS = Object.keys(FLOORS) as FloorId[];
 const BUILDINGS = Array.from(new Set(FLOOR_IDS.map((id) => FLOORS[id].building)));
@@ -35,6 +54,55 @@ const EDGE_COLORS: Record<string, string> = {
   stairs: '#f59e0b',
 };
 
+function toSvgPoint(
+  svg: SVGSVGElement,
+  ctm: DOMMatrix,
+  clientX: number,
+  clientY: number
+) {
+  const point = svg.createSVGPoint();
+  point.x = clientX;
+  point.y = clientY;
+  const local = point.matrixTransform(ctm.inverse());
+  return { x: local.x, y: local.y };
+}
+
+function getAspectLimits(viewBox: ViewBox, floorWidth: number, floorHeight: number) {
+  const aspect = viewBox.h / viewBox.w;
+  const maxW = Math.min(floorWidth, floorHeight / aspect);
+  return { aspect, maxW, minW: maxW / MAX_ZOOM_FACTOR };
+}
+
+function clampManualViewBox(
+  viewBox: ViewBox,
+  floorWidth: number,
+  floorHeight: number
+): ViewBox {
+  const { aspect, maxW, minW } = getAspectLimits(viewBox, floorWidth, floorHeight);
+  const w = Math.min(Math.max(viewBox.w, minW), maxW);
+  const h = w * aspect;
+  const x = Math.min(Math.max(viewBox.x, 0), Math.max(0, floorWidth - w));
+  const y = Math.min(Math.max(viewBox.y, 0), Math.max(0, floorHeight - h));
+  return { x, y, w, h };
+}
+
+function zoomViewBox(
+  viewBox: ViewBox,
+  factor: number,
+  center: { x: number; y: number } | undefined,
+  floorWidth: number,
+  floorHeight: number
+): ViewBox {
+  const { aspect, maxW, minW } = getAspectLimits(viewBox, floorWidth, floorHeight);
+  const newW = Math.min(Math.max(viewBox.w * factor, minW), maxW);
+  const newH = newW * aspect;
+  const cx = center?.x ?? viewBox.x + viewBox.w / 2;
+  const cy = center?.y ?? viewBox.y + viewBox.h / 2;
+  const x = cx - (cx - viewBox.x) * (newW / viewBox.w);
+  const y = cy - (cy - viewBox.y) * (newH / viewBox.h);
+  return clampManualViewBox({ x, y, w: newW, h: newH }, floorWidth, floorHeight);
+}
+
 export function FloorMap({
   activeFloor,
   onChangeFloor,
@@ -46,10 +114,24 @@ export function FloorMap({
   frameless = false,
   hideHeader = false,
   hideRouteFloors = false,
+  controlsClassName = 'bottom-3 left-3',
 }: FloorMapProps) {
-  const [zoomToRoute, setZoomToRoute] = useState(true);
   const [missingSvgFloors, setMissingSvgFloors] = useState<Record<string, boolean>>({});
   const [hoveredNode, setHoveredNode] = useState<GraphNode | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('route');
+  const [manualViewBox, setManualViewBox] = useState<ViewBox | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const gestureRef = useRef<{
+    viewBox: ViewBox;
+    ctm: DOMMatrix;
+    startMid: { x: number; y: number };
+    startDist: number;
+  } | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const movedRef = useRef(false);
 
   const isDebug = useMemo(() => {
     if (typeof window === 'undefined') return false;
@@ -66,12 +148,11 @@ export function FloorMap({
     [activeBuilding]
   );
 
-  // Reset zoom-to-route whenever routePath changes
+  // Reset to route/full view when floor or route changes; keep full-map mode across steps.
   useEffect(() => {
-    if (routePath && routePath.length > 0) {
-      setZoomToRoute(true);
-    }
-  }, [routePath]);
+    setViewMode((mode) => (mode === 'full' ? 'full' : 'route'));
+    setManualViewBox(null);
+  }, [activeFloor, routePath]);
 
   const floorRouteNodes = useMemo(
     () => (routePath ?? []).filter((n) => n.floor === activeFloor),
@@ -105,11 +186,13 @@ export function FloorMap({
     return seen;
   }, [routePath]);
 
-  // Compute viewBox: zoom to fit route on active floor when enabled
-  const viewBox = useMemo(() => {
-    if (!zoomToRoute || floorRouteNodes.length === 0) {
-      return `0 0 ${floor.width} ${floor.height}`;
-    }
+  const fullViewBox = useMemo<ViewBox>(
+    () => ({ x: 0, y: 0, w: floor.width, h: floor.height }),
+    [floor.width, floor.height]
+  );
+
+  const routeViewBox = useMemo<ViewBox>(() => {
+    if (floorRouteNodes.length === 0) return fullViewBox;
 
     let minX = Infinity;
     let minY = Infinity;
@@ -132,8 +215,67 @@ export function FloorMap({
     const vw = Math.min(floor.width - vx, maxX - minX + padX * 2);
     const vh = Math.min(floor.height - vy, maxY - minY + padY * 2);
 
-    return `${vx.toFixed(1)} ${vy.toFixed(1)} ${Math.max(140, vw).toFixed(1)} ${Math.max(100, vh).toFixed(1)}`;
-  }, [zoomToRoute, floorRouteNodes, floor.width, floor.height]);
+    return {
+      x: vx,
+      y: vy,
+      w: Math.max(140, vw),
+      h: Math.max(100, vh),
+    };
+  }, [floorRouteNodes, floor.width, floor.height, fullViewBox]);
+
+  const viewBox =
+    viewMode === 'full'
+      ? fullViewBox
+      : viewMode === 'manual' && manualViewBox
+        ? manualViewBox
+        : routeViewBox;
+
+  const viewBoxRef = useRef(viewBox);
+  viewBoxRef.current = viewBox;
+  const floorRef = useRef(floor);
+  floorRef.current = floor;
+
+  const applyManualViewBox = (next: ViewBox) => {
+    const clamped = clampManualViewBox(
+      next,
+      floorRef.current.width,
+      floorRef.current.height
+    );
+    viewBoxRef.current = clamped;
+    setManualViewBox(clamped);
+    setViewMode('manual');
+  };
+
+  const zoomAt = (factor: number, center?: { x: number; y: number }) => {
+    applyManualViewBox(
+      zoomViewBox(
+        viewBoxRef.current,
+        factor,
+        center,
+        floorRef.current.width,
+        floorRef.current.height
+      )
+    );
+  };
+  const zoomAtRef = useRef(zoomAt);
+  zoomAtRef.current = zoomAt;
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const local = toSvgPoint(svg, ctm, event.clientX, event.clientY);
+      const factor = event.deltaY > 0 ? 1.18 : 1 / 1.18;
+      zoomAtRef.current(factor, { x: local.x, y: local.y });
+    };
+
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, []);
 
   const floorPlaces = useMemo(
     () =>
@@ -176,6 +318,151 @@ export function FloorMap({
     onChangeFloor(onRouteInBuilding ?? candidates[0]);
   };
 
+  const beginGesture = (svg: SVGSVGElement, ctm: DOMMatrix) => {
+    const points = Array.from(pointersRef.current.values());
+    if (points.length === 0) {
+      gestureRef.current = null;
+      return;
+    }
+    const midClient =
+      points.length >= 2
+        ? {
+            x: (points[0].x + points[1].x) / 2,
+            y: (points[0].y + points[1].y) / 2,
+          }
+        : points[0];
+    const startDist =
+      points.length >= 2
+        ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
+        : 0;
+    gestureRef.current = {
+      viewBox: viewBoxRef.current,
+      ctm,
+      startMid: toSvgPoint(svg, ctm, midClient.x, midClient.y),
+      startDist,
+    };
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+
+    pointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    try {
+      svg.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture can fail if the pointer was already released.
+    }
+
+    if (pointersRef.current.size === 1) {
+      movedRef.current = false;
+      dragStartRef.current = { x: event.clientX, y: event.clientY };
+    } else if (pointersRef.current.size === 2) {
+      movedRef.current = true;
+    }
+
+    beginGesture(svg, ctm);
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (!pointersRef.current.has(event.pointerId)) return;
+    pointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    if (!movedRef.current && dragStartRef.current) {
+      if (
+        Math.hypot(
+          event.clientX - dragStartRef.current.x,
+          event.clientY - dragStartRef.current.y
+        ) > 5
+      ) {
+        movedRef.current = true;
+      }
+    }
+
+    const svg = svgRef.current;
+    const gesture = gestureRef.current;
+    if (!svg || !gesture) return;
+
+    const points = Array.from(pointersRef.current.values());
+    if (points.length === 0) return;
+
+    const midClient =
+      points.length >= 2
+        ? {
+            x: (points[0].x + points[1].x) / 2,
+            y: (points[0].y + points[1].y) / 2,
+          }
+        : points[0];
+    const currentMid = toSvgPoint(
+      svg,
+      gesture.ctm,
+      midClient.x,
+      midClient.y
+    );
+
+    const start = gesture.viewBox;
+    const { maxW, minW } = getAspectLimits(
+      start,
+      floor.width,
+      floor.height
+    );
+    let newW = start.w;
+    if (points.length >= 2 && gesture.startDist > 0) {
+      const dist = Math.hypot(
+        points[0].x - points[1].x,
+        points[0].y - points[1].y
+      );
+      const ratio = gesture.startDist / Math.max(dist, 1);
+      newW = Math.min(Math.max(start.w * ratio, minW), maxW);
+    }
+    const scale = newW / start.w;
+    const newH = start.h * scale;
+    const x =
+      start.x + (gesture.startMid.x - start.x) - (currentMid.x - start.x) * scale;
+    const y =
+      start.y + (gesture.startMid.y - start.y) - (currentMid.y - start.y) * scale;
+
+    applyManualViewBox({ x, y, w: newW, h: newH });
+  };
+
+  const handlePointerEnd = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const svg = svgRef.current;
+    pointersRef.current.delete(event.pointerId);
+    if (svg?.hasPointerCapture(event.pointerId)) {
+      svg.releasePointerCapture(event.pointerId);
+    }
+
+    if (pointersRef.current.size === 0) {
+      gestureRef.current = null;
+      dragStartRef.current = null;
+      setIsDragging(false);
+      return;
+    }
+
+    if (svg) {
+      const ctm = svg.getScreenCTM();
+      if (ctm) beginGesture(svg, ctm);
+    }
+  };
+
+  const handleClickCapture = (event: ReactMouseEvent<SVGSVGElement>) => {
+    if (movedRef.current) {
+      event.stopPropagation();
+      event.preventDefault();
+      movedRef.current = false;
+    }
+  };
+
   return (
     <div
       className={
@@ -208,19 +495,21 @@ export function FloorMap({
           {floorRouteNodes.length > 0 ? (
             <button
               type="button"
-              onClick={() => setZoomToRoute((z) => !z)}
+              onClick={() =>
+                setViewMode((mode) => (mode === 'full' ? 'route' : 'full'))
+              }
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-              title={zoomToRoute ? 'Show full floor' : 'Zoom to fit route'}
+              title={viewMode === 'full' ? 'Zoom to fit route' : 'Show full floor'}
             >
-              {zoomToRoute ? (
+              {viewMode === 'full' ? (
                 <>
                   <RotateCcw className="h-3 w-3" />
-                  Full floor
+                  Fit route
                 </>
               ) : (
                 <>
                   <Maximize2 className="h-3 w-3" />
-                  Fit route
+                  Full map
                 </>
               )}
             </button>
@@ -294,11 +583,19 @@ export function FloorMap({
         }`}
       >
         <svg
-          viewBox={viewBox}
+          ref={svgRef}
+          viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
           preserveAspectRatio="xMidYMid meet"
-          className="h-full w-full select-none"
+          className={`h-full w-full select-none ${
+            fill ? 'touch-none' : ''
+          } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           role="img"
           aria-label={`${floor.building} ${floor.label} map`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onClickCapture={handleClickCapture}
         >
           {/* Floor Plan SVG or graceful fallback blueprint */}
           {!svgMissing ? (
@@ -428,6 +725,10 @@ export function FloorMap({
               <g
                 key={place.id}
                 transform={`translate(${node.x}, ${node.y})`}
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                  movedRef.current = false;
+                }}
                 onClick={() => onSelectPlace?.(place)}
                 className="cursor-pointer"
               >
@@ -495,6 +796,67 @@ export function FloorMap({
               </g>
             ))}
         </svg>
+
+        {/* Pan / zoom controls */}
+        <div
+          className={`absolute z-20 flex w-[86px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white/95 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.4)] backdrop-blur-md dark:border-zinc-700/80 dark:bg-zinc-900/95 ${controlsClassName}`}
+        >
+          <button
+            type="button"
+            onClick={() => zoomAt(1 / 1.25)}
+            aria-label="Zoom in"
+            title="Zoom in"
+            className="flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 px-2 text-[10px] font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+          <div className="h-px w-full bg-zinc-200 dark:bg-zinc-700" />
+          <button
+            type="button"
+            onClick={() => zoomAt(1.25)}
+            aria-label="Zoom out"
+            title="Zoom out"
+            className="flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 px-2 text-[10px] font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <div className="h-px w-full bg-zinc-200 dark:bg-zinc-700" />
+          <button
+            type="button"
+            onClick={() => setViewMode('full')}
+            aria-label="Show full map"
+            aria-pressed={viewMode === 'full'}
+            title="Show full map"
+            className={`flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 px-1.5 text-[10px] font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+              viewMode === 'full'
+                ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                : 'text-zinc-700 dark:text-zinc-200'
+            }`}
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            Full map
+          </button>
+          {floorRouteNodes.length > 0 ? (
+            <>
+              <div className="h-px w-full bg-zinc-200 dark:bg-zinc-700" />
+              <button
+                type="button"
+                onClick={() => setViewMode('route')}
+                aria-label="Fit route"
+                aria-pressed={viewMode === 'route'}
+                title="Fit route"
+                className={`flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 px-1.5 text-[10px] font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+                  viewMode === 'route'
+                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                    : 'text-zinc-700 dark:text-zinc-200'
+                }`}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Fit route
+              </button>
+            </>
+          ) : null}
+        </div>
 
         {/* Debug node hover readout */}
         {isDebug && hoveredNode ? (
